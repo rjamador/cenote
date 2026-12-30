@@ -2,6 +2,7 @@ package tui
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"os/exec"
 	"runtime"
@@ -71,4 +72,53 @@ func parse(text string) store.Draft {
 	}
 	d.Content = rest
 	return d
+}
+
+// edited saves what came back from the editor. If that fails, the file stays so
+// that no text is lost.
+func (m *model) edited(msg editedMsg) {
+	keep := func(reason any) {
+		m.status, m.failed = fmt.Sprintf(m.msg.EditorFailed, reason, msg.path), true
+	}
+	if msg.err != nil {
+		keep(msg.err)
+		return
+	}
+	data, err := os.ReadFile(msg.path)
+	if err != nil {
+		keep(err)
+		return
+	}
+	edited := string(data)
+	if msg.verbatim {
+		edited = strings.TrimSuffix(edited, "\n") // editors add one
+	}
+	if edited == msg.original || msg.id == 0 && strings.TrimSpace(edited) == strings.TrimSpace(msg.original) {
+		os.Remove(msg.path)
+		m.say("%s", m.msg.Unchanged)
+		return
+	}
+	m.view = viewList
+	d, id := parse(edited), msg.id
+	if strings.TrimSpace(d.Title) == "" || strings.TrimSpace(d.Content) == "" {
+		keep(m.msg.NoContent)
+		return
+	}
+	if id == 0 {
+		id, _, err = m.st.Save(d, 0)
+	} else {
+		err = m.st.Update(id, d)
+	}
+	if err != nil {
+		keep(err)
+		return
+	}
+	os.Remove(msg.path)
+	m.data = analysis{}
+	if msg.id == 0 {
+		m.input.Reset() // the new memory may not match the search
+	}
+	m.reload()
+	m.pick(id)
+	m.say(m.msg.Saved, id)
 }

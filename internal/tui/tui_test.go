@@ -281,3 +281,21 @@ func TestAge(t *testing.T) {
 		}
 	}
 }
+
+// The views keep what they computed: it must not outlive a change.
+func TestViewsSeeChanges(t *testing.T) {
+	m := newTest(t, "one", "two", "three")
+	press(m, "4")
+	before := len(m.data.memories)
+	if !m.data.reviewed || before == 0 {
+		t.Fatalf("nothing was reviewed: %+v", m.data)
+	}
+	press(m, "2")
+	if !m.data.loaded || !m.data.reviewed {
+		t.Error("another view started again from nothing")
+	}
+	press(m, "1", "d", "y", "3")
+	if got := len(m.data.memories); got != before-1 {
+		t.Errorf("%d memories after deleting one of %d", got, before)
+	}
+}

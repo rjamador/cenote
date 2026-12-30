@@ -21,19 +21,37 @@ const usageDays = 30
 // analysis is what the views other than the list need to know.
 type analysis struct {
 	memories []store.Memory // all, also the replaced ones
-	uses     []store.Use    // of the last usageDays
-	findings []insight.Finding
+	titles   map[int64]string
+	uses     []store.Use // of the last usageDays
 	links    []store.Link
+	edges    []insight.Edge
+	findings []insight.Finding
+
+	loaded, reviewed bool // findings take longer, so they wait until they are needed
 }
 
+// analyze prepares the data of the current view, unless it is ready already.
 func (m *model) analyze() error {
+	if !m.data.loaded {
+		if err := m.load(); err != nil {
+			return err
+		}
+	}
+	if m.view == viewReview && !m.data.reviewed {
+		m.data.findings, m.data.reviewed = insight.Review(m.data.memories, m.data.links), true
+	}
+	return nil
+}
+
+func (m *model) load() error {
 	all, err := m.st.Search(store.Query{Replaced: true, Limit: 1 << 30})
 	if err != nil {
 		return err
 	}
-	var a analysis
+	a := analysis{loaded: true, titles: map[int64]string{}}
 	for _, r := range all {
 		a.memories = append(a.memories, r.Memory)
+		a.titles[r.ID] = r.Title
 	}
 	if a.links, err = m.st.Links(); err != nil {
 		return err
@@ -41,95 +59,9 @@ func (m *model) analyze() error {
 	if a.uses, err = m.st.Uses(m.now().AddDate(0, 0, -usageDays+1).Truncate(time.Hour)); err != nil {
 		return err
 	}
-	a.findings = insight.Review(a.memories, a.links)
+	a.edges = insight.Edges(a.memories, a.links)
 	m.data = a
 	return nil
-}
-
-func (a *analysis) title(id int64) string {
-	for _, n := range a.memories {
-		if n.ID == id {
-			return n.Title
-		}
-	}
-	return ""
-}
-
-// short writes a number the way people say it: 950, 1.2k, 34k.
-func short(n int) string {
-	switch {
-	case n < 1000:
-		return fmt.Sprint(n)
-	case n < 10_000:
-		return strings.Replace(fmt.Sprintf("%.1fk", float64(n)/1000), ".0k", "k", 1)
-	case n < 1_000_000:
-		return fmt.Sprintf("%dk", n/1000)
-	}
-	return fmt.Sprintf("%.1fM", float64(n)/1e6)
-}
-
-// amount is a name with a number.
-type amount struct {
-	name  string
-	value int
-	note  string
-}
-
-func ranking(values map[string]int, limit int) []amount {
-	var out []amount
-	for name, v := range values {
-		out = append(out, amount{name: name, value: v})
-	}
-	slices.SortFunc(out, func(a, b amount) int {
-		return cmp.Or(cmp.Compare(b.value, a.value), cmp.Compare(a.name, b.name))
-	})
-	return out[:min(len(out), limit)]
-}
-
-// bars draws a horizontal chart. Its lines are as wide as asked.
-func (t theme) bars(rows []amount, width int) []string {
-	most, names, notes := 1, 0, 0
-	for _, r := range rows {
-		most = max(most, r.value)
-		names = max(names, ansi.StringWidth(plain(r.name)))
-		notes = max(notes, ansi.StringWidth(r.note))
-	}
-	names = min(names, max(width/3, 8))
-	room := max(width-names-notes-2, 1)
-	colors := lipgloss.Blend1D(max(room, 2), t.mid, t.surface)
-	var out []string
-	for _, r := range rows {
-		length := max(r.value*room/most, 1)
-		var bar strings.Builder
-		for i := range length {
-			bar.WriteString(fg(colors[i]).Render("━"))
-		}
-		out = append(out, fg(t.text).Render(fit(plain(r.name), names))+" "+fit(bar.String(), room)+" "+
-			fg(t.dim).Render(strings.Repeat(" ", notes-ansi.StringWidth(r.note))+r.note))
-	}
-	return out
-}
-
-// columns draws a vertical chart of the given height.
-func (t theme) columns(values []int, width, height int) []string {
-	most := max(slices.Max(values), 1)
-	each := max(width/len(values), 1)
-	colors := lipgloss.Blend1D(max(height, 2), t.surface, t.mid)
-	blocks := []rune(" ▁▂▃▄▅▆▇█")
-	var out []string
-	for row := range height {
-		var b strings.Builder
-		for _, v := range values {
-			eighths := (v*height*8 + most - 1) / most // a small value is still seen
-			level := max(min(eighths-(height-1-row)*8, 8), 0)
-			b.WriteString(strings.Repeat(string(blocks[level]), max(each-1, 1)))
-			if each > 1 {
-				b.WriteByte(' ')
-			}
-		}
-		out = append(out, fg(colors[row]).Render(b.String()))
-	}
-	return out
 }
 
 func day(t time.Time) time.Time {
@@ -306,7 +238,7 @@ func (m *model) page(width int) []string {
 
 	var read []amount
 	for id, n := range perMemory {
-		if title := m.data.title(id); title != "" {
+		if title := m.data.titles[id]; title != "" {
 			read = append(read, amount{fmt.Sprintf("#%d %s", id, title), n, fmt.Sprintf("%d×", n)})
 		}
 	}
@@ -383,7 +315,7 @@ func (m *model) statsKey(key string) {
 
 func (m *model) problem(f insight.Finding) (name, detail string, c color.Color) {
 	t, s := m.th, m.msg
-	other := fmt.Sprintf("#%d %s", f.Other, plain(m.data.title(f.Other)))
+	other := fmt.Sprintf("#%d %s", f.Other, plain(m.data.titles[f.Other]))
 	switch f.Problem {
 	case insight.Secret:
 		return s.ProblemSecret, s.AdviceSecret, t.alert
@@ -418,7 +350,7 @@ func (m *model) drawReview() string {
 			bar, style = fg(t.surface).Render("▌ "), fg(t.surface).Bold(true)
 		}
 		lines = append(lines,
-			bar+fg(c).Bold(true).Render(name)+"  "+style.Render(fmt.Sprintf("#%d %s", f.ID, plain(m.data.title(f.ID)))),
+			bar+fg(c).Bold(true).Render(name)+"  "+style.Render(fmt.Sprintf("#%d %s", f.ID, plain(m.data.titles[f.ID]))),
 			bar+fg(t.dim).Render(detail), "")
 	}
 	return pane(m.msg.TabReview, fmt.Sprintf("%d/%d", m.reviewed+1, len(found)), lines, m.width, height, t.mid, t.water)

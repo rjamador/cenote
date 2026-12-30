@@ -19,7 +19,7 @@ type Query struct {
 func ParseQuery(s string) Query {
 	var q Query
 	var words []string
-	for _, w := range strings.Fields(s) {
+	for w := range strings.FieldsSeq(s) {
 		if tag, ok := strings.CutPrefix(w, "#"); ok && tag != "" && q.Tag == "" {
 			q.Tag = tag
 			continue
@@ -142,7 +142,7 @@ func firstRunes(s string, n int) string {
 // Words too common to say anything about a memory, in English and Spanish.
 var stopWords = func() map[string]bool {
 	m := map[string]bool{}
-	for _, w := range strings.Fields(`
+	for w := range strings.FieldsSeq(`
 		a an and are as at be by did do does for from how in is it of on or that the this to
 		was we were what when where which who why will with
 		al como con cual cuando de del donde el en es esta este la las lo los para por porque

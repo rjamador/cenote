@@ -64,7 +64,7 @@ func (p *Printer) Help() {
 	about, rest, _ := strings.Cut(p.msg.Usage, "\n")
 	p.line("")
 	p.line(" " + t.gradient("◉ cenote", lipgloss.NewStyle().Bold(true), t.surface, t.mid) + "  " + fg(t.dim).Render(about))
-	for _, l := range strings.Split(strings.TrimRight(rest, "\n"), "\n") {
+	for l := range strings.SplitSeq(strings.TrimRight(rest, "\n"), "\n") {
 		m := columns.FindStringSubmatchIndex(l)
 		if m == nil {
 			p.line(" " + fg(t.water).Bold(true).Render(strings.TrimSuffix(l, ":")))
@@ -195,7 +195,7 @@ func (p *Printer) Note(s string) { fmt.Fprintln(p.out, fg(p.th.dim).Render(s)) }
 
 // Error writes what went wrong, one problem per line.
 func (p *Printer) Error(err error) {
-	for _, l := range strings.Split(plain(err.Error()), "\n") {
+	for l := range strings.SplitSeq(plain(err.Error()), "\n") {
 		fmt.Fprintln(p.out, fg(p.th.alert).Bold(true).Render("✗")+" "+fg(p.th.text).Render(l))
 	}
 }

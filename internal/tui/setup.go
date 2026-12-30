@@ -110,12 +110,12 @@ func (m *chooser) draw() string {
 
 	var foot []string
 	if len(m.missing) > 0 {
-		for _, l := range strings.Split(ansi.Wrap(s.SetupMissing+" "+strings.Join(m.missing, ", "), inner-2, ""), "\n") {
+		for l := range strings.SplitSeq(ansi.Wrap(s.SetupMissing+" "+strings.Join(m.missing, ", "), inner-2, ""), "\n") {
 			foot = append(foot, " "+fg(t.dim).Render(l))
 		}
 	}
 	lines := []string{""}
-	for _, l := range strings.Split(ansi.Wrap(s.SetupIntro, inner-2, ""), "\n") {
+	for l := range strings.SplitSeq(ansi.Wrap(s.SetupIntro, inner-2, ""), "\n") {
 		lines = append(lines, " "+fg(t.text).Render(l))
 	}
 	lines = append(lines, "")

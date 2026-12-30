@@ -17,7 +17,7 @@ func TestHelpIsAligned(t *testing.T) {
 		var out bytes.Buffer
 		NewPrinter(&out, text.For(lang)).Help()
 		column := 0
-		for _, l := range strings.Split(out.String(), "\n") {
+		for l := range strings.SplitSeq(out.String(), "\n") {
 			if !strings.HasPrefix(l, "   ") {
 				continue
 			}
@@ -62,7 +62,7 @@ func TestPrinter(t *testing.T) {
 				}
 				continue
 			}
-			for _, l := range strings.Split(got, "\n") {
+			for l := range strings.SplitSeq(got, "\n") {
 				if ansi.StringWidth(l) > width {
 					t.Errorf("%s: wider than %d: %q", lang, width, l)
 				}

@@ -57,7 +57,7 @@ func cleanTags(tags []string) []string {
 	out := []string{}
 	for _, tag := range tags {
 		// A comma separates tags where they are stored.
-		for _, t := range strings.Split(tag, ",") {
+		for t := range strings.SplitSeq(tag, ",") {
 			t = strings.ToLower(strings.Join(strings.Fields(t), " "))
 			if t != "" && !seen[t] {
 				seen[t] = true

@@ -152,7 +152,7 @@ func (t theme) inline(s string, style lipgloss.Style, marks *regexp.Regexp) stri
 func (t theme) markdown(content string, width int, marks *regexp.Regexp) []string {
 	var out []string
 	inCode := false
-	for _, line := range strings.Split(plain(content), "\n") {
+	for line := range strings.SplitSeq(plain(content), "\n") {
 		trimmed := strings.TrimSpace(line)
 		fence := strings.HasPrefix(trimmed, "```")
 		if fence || inCode {
@@ -161,7 +161,7 @@ func (t theme) markdown(content string, width int, marks *regexp.Regexp) []strin
 				inCode = !inCode
 				style = fg(t.dim)
 			}
-			for _, l := range strings.Split(ansi.Hardwrap(line, max(width-2, 1), true), "\n") {
+			for l := range strings.SplitSeq(ansi.Hardwrap(line, max(width-2, 1), true), "\n") {
 				out = append(out, gutter+t.paint(l, style, marks))
 			}
 			continue
