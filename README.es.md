@@ -83,6 +83,10 @@ cenote help                # todo lo demás
 ```
 
 <p align="center">
+  <img src="docs/images/cli.png" width="640" alt="La salida de cenote search: diez resultados, cada uno con su número, título, antigüedad y etiquetas">
+</p>
+
+<p align="center">
   <img src="docs/images/search.png" width="640" alt="Búsqueda de cart: las coincidencias se subrayan y la memoria reemplazada apunta a la nueva">
 </p>
 
@@ -156,8 +160,11 @@ A los agentes se les pide no guardar secretos, pero nada lo impide.
 ## 🤝 Contribuir
 
 Lee la [guía para contribuir](CONTRIBUTING.md), el
-[código de conducta](CODE_OF_CONDUCT.md) y las [notas de diseño](docs/design.md),
-en inglés.
+[código de conducta](CODE_OF_CONDUCT.md). Para entender el proyecto, en inglés:
+
+- [Arquitectura](docs/architecture.md): cómo funciona el programa.
+- [Notas de diseño](docs/design.md): por qué es así.
+- [Guía del repositorio](docs/repository.md): archivos, comprobaciones y versiones.
 
 ## 📄 Licencia
 

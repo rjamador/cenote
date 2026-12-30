@@ -10,6 +10,7 @@ Run all of them before saying that a change is done:
 ```sh
 gofmt -l .            # must print nothing
 go vet ./...
+go fix -diff ./...    # must print nothing
 go test -race ./...
 ```
 
@@ -22,10 +23,12 @@ go test -race ./...
 | `internal/mcpserver` | The three MCP tools and the instructions for agents |
 | `internal/insight` | What is found out about memories: connections, tokens, problems |
 | `internal/setup` | Connecting AI clients by editing their settings |
-| `internal/tui` | Terminal interface: state (`tui.go`), map (`graph.go`, `canvas.go`), overview and review (`stats.go`), setup menu (`setup.go`), output of the commands (`print.go`), drawing (`render.go`, `theme.go`), editor (`editor.go`) |
+| `internal/tui` | Everything a person sees: the interface and the output of the commands |
 | `internal/text` | Messages for people, in English and Spanish |
 
-The reasons behind the design are in [docs/design.md](docs/design.md).
+[docs/architecture.md](docs/architecture.md) explains each part and file,
+[docs/design.md](docs/design.md) the reasons, and
+[docs/repository.md](docs/repository.md) the checks and releases.
 
 ## Rules that are easy to break
 
@@ -42,6 +45,8 @@ The reasons behind the design are in [docs/design.md](docs/design.md).
 ## Conventions
 
 - Code, comments, tests and commit messages are in English.
+- If the schema, a package, a workflow or a dependency changes, update
+  `docs/architecture.md` or `docs/repository.md`.
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/).
 - A fix comes with a test that fails without it.
 - If commands, keys or tools change, update `README.md`, `README.es.md`,

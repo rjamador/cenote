@@ -81,6 +81,10 @@ cenote help             # everything else
 ```
 
 <p align="center">
+  <img src="docs/images/cli.png" width="640" alt="The output of cenote search: ten results, each with its number, title, age and tags">
+</p>
+
+<p align="center">
   <img src="docs/images/search.png" width="640" alt="Searching for cart: matches are underlined, and the memory that was replaced points to the new one">
 </p>
 
@@ -152,7 +156,11 @@ Agents are told not to save secrets, but nothing enforces it.
 ## 🤝 Contributing
 
 Read the [contributing guide](CONTRIBUTING.md), the
-[code of conduct](CODE_OF_CONDUCT.md) and the [design notes](docs/design.md).
+[code of conduct](CODE_OF_CONDUCT.md). To understand the project:
+
+- [Architecture](docs/architecture.md): how the program works.
+- [Design notes](docs/design.md): why it is this way.
+- [Repository guide](docs/repository.md): files, checks and releases.
 
 ## 📄 License
 

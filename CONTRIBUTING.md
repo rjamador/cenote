@@ -10,6 +10,7 @@ Go 1.26 or newer. A C compiler is only needed for `-race`.
 ```sh
 gofmt -l .            # must print nothing
 go vet ./...
+go fix -diff ./...    # must print nothing
 go test -race ./...
 ```
 
@@ -18,6 +19,9 @@ To try your changes without touching your real memories:
 ```sh
 CENOTE_DB=/tmp/cenote-dev.db go run ./cmd/cenote
 ```
+
+[Architecture](docs/architecture.md) explains how the program works, and the
+[repository guide](docs/repository.md) what every file is for and what GitHub runs.
 
 ## Rules
 
@@ -31,6 +35,4 @@ CENOTE_DB=/tmp/cenote-dev.db go run ./cmd/cenote
 
 ## Releases
 
-Move the unreleased changes in `CHANGELOG.md` under the new version, commit, and
-push a tag such as `v0.1.0`. GitHub Actions tests it, builds the programs and
-publishes the release.
+The steps are in the [repository guide](docs/repository.md#releases).
