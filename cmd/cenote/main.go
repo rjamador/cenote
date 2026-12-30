@@ -45,6 +45,8 @@ func run(args []string, stdout io.Writer, messages *text.Messages) error {
 	case command == "version" || command == "--version":
 		fmt.Fprintln(stdout, "cenote", buildVersion())
 		return nil
+	case command == "setup":
+		return connect(args, stdout, messages)
 	case (command == "" || command == "mcp") && len(args) == 0,
 		command == "search" && len(args) > 0:
 	default:

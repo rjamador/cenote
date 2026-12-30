@@ -45,6 +45,14 @@ type Messages struct {
 	ProblemSecret, ProblemConflict, ProblemDuplicate string
 	ProblemHeavy, ProblemUntagged                    string
 	AdviceSecret, AdviceUntagged, AllGood            string
+
+	SetupTitle, SetupIntro, SetupMissing               string
+	SetupToggle, SetupAll, SetupApply, SetupCancel     string
+	SetupConnected, SetupOutdated                      string
+	SetupWillConnect, SetupWillUpdate, SetupWillRemove string
+	SetupDone, SetupRemoved                            string // name, path
+	SetupUnknown                                       string // ID, valid IDs
+	SetupRestart, SetupNothing, SetupNone              string
 }
 
 var english = Messages{
@@ -52,9 +60,15 @@ var english = Messages{
 
 Usage:
   cenote                   browse, search and edit your memories
+  cenote setup             choose which AI clients use your memories
   cenote search <words>    print the memories that match ("#tag" filters)
   cenote mcp               run the MCP server, for agents (stdio)
   cenote version           show the version
+
+Setup without the menu:
+  cenote setup --list                  show the clients found here
+  cenote setup claude-code codex       connect these
+  cenote setup --remove codex          disconnect it
 
 Environment:
   CENOTE_DB      database file (default: ~/.cenote/memory.db)
@@ -67,7 +81,7 @@ Environment:
 	List:       "Recent", Results: "Results",
 	ReplacedBy: "replaced by #%d", Updated: "%s ago",
 	EmptyTitle:    "The water is still.",
-	EmptyHint:     "Press n to write your first memory, or connect an agent:\n\nclaude mcp add --scope user cenote -- cenote mcp",
+	EmptyHint:     "Press n to write your first memory, or connect your agents:\n\ncenote setup",
 	NotFound:      "Nothing down here with those words.",
 	ConfirmDelete: "Delete #%d for good?",
 	Yes:           "delete", No: "keep",
@@ -96,6 +110,16 @@ Environment:
 	ProblemSecret: "Possible secret", ProblemConflict: "Contradiction", ProblemDuplicate: "Almost the same",
 	ProblemHeavy: "Very long", ProblemUntagged: "No tags",
 	AdviceSecret: "It looks like a password or a key. Remove it here and change it where it is used.", AdviceUntagged: "Agents that filter by project will not find it.", AllGood: "Clear water: nothing needs your attention.",
+
+	SetupTitle: "Connect your agents", SetupIntro: "Choose who can use your memories. Nothing changes until you press enter.",
+	SetupMissing: "Not found here:",
+	SetupToggle:  "choose", SetupAll: "all", SetupApply: "apply", SetupCancel: "cancel",
+	SetupConnected: "connected", SetupOutdated: "connected with another command",
+	SetupWillConnect: "will be connected", SetupWillUpdate: "will be updated", SetupWillRemove: "will be disconnected",
+	SetupDone: "Connected %s (%s)\n", SetupRemoved: "Disconnected %s (%s)\n",
+	SetupUnknown: "unknown client %q. Use one of: %s",
+	SetupRestart: "Restart them to start using your memories.", SetupNothing: "Nothing to change.",
+	SetupNone: "No known AI client was found here. You can still name one: see \"cenote help\".",
 }
 
 var spanish = Messages{
@@ -103,9 +127,15 @@ var spanish = Messages{
 
 Uso:
   cenote                      explorar, buscar y editar tus memorias
+  cenote setup                elegir qué clientes de IA usan tus memorias
   cenote search <palabras>    mostrar las memorias que coinciden ("#etiqueta" filtra)
   cenote mcp                  iniciar el servidor MCP, para agentes (stdio)
   cenote version              mostrar la versión
+
+Configurar sin el menú:
+  cenote setup --list                  mostrar los clientes encontrados aquí
+  cenote setup claude-code codex       conectar estos
+  cenote setup --remove codex          desconectarlo
 
 Variables de entorno:
   CENOTE_DB      archivo de la base de datos (por defecto: ~/.cenote/memory.db)
@@ -118,7 +148,7 @@ Variables de entorno:
 	List:       "Recientes", Results: "Resultados",
 	ReplacedBy: "reemplazada por #%d", Updated: "hace %s",
 	EmptyTitle:    "El agua está en calma.",
-	EmptyHint:     "Pulsa n para escribir tu primera memoria, o conecta un agente:\n\nclaude mcp add --scope user cenote -- cenote mcp",
+	EmptyHint:     "Pulsa n para escribir tu primera memoria, o conecta tus agentes:\n\ncenote setup",
 	NotFound:      "No hay nada aquí abajo con esas palabras.",
 	ConfirmDelete: "¿Borrar #%d para siempre?",
 	Yes:           "borrar", No: "conservar",
@@ -147,6 +177,16 @@ Variables de entorno:
 	ProblemSecret: "Posible secreto", ProblemConflict: "Contradicción", ProblemDuplicate: "Casi iguales",
 	ProblemHeavy: "Muy larga", ProblemUntagged: "Sin etiquetas",
 	AdviceSecret: "Parece una contraseña o una clave. Quítala de aquí y cámbiala donde se use.", AdviceUntagged: "Los agentes que filtran por proyecto no la encontrarán.", AllGood: "Agua clara: nada necesita tu atención.",
+
+	SetupTitle: "Conecta tus agentes", SetupIntro: "Elige quién puede usar tus memorias. Nada cambia hasta que pulses enter.",
+	SetupMissing: "No están aquí:",
+	SetupToggle:  "elegir", SetupAll: "todos", SetupApply: "aplicar", SetupCancel: "cancelar",
+	SetupConnected: "conectado", SetupOutdated: "conectado con otro comando",
+	SetupWillConnect: "se conectará", SetupWillUpdate: "se actualizará", SetupWillRemove: "se desconectará",
+	SetupDone: "Conectado %s (%s)\n", SetupRemoved: "Desconectado %s (%s)\n",
+	SetupUnknown: "cliente desconocido %q. Usa uno de estos: %s",
+	SetupRestart: "Reinícialos para que empiecen a usar tus memorias.", SetupNothing: "Nada que cambiar.",
+	SetupNone: "No se encontró ningún cliente de IA conocido. Aun así puedes nombrar uno: mira \"cenote help\".",
 }
 
 // For returns the messages in the language of a locale such as "es_MX.UTF-8".
