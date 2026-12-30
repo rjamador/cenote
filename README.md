@@ -39,7 +39,14 @@ With Go 1.26 or newer:
 go install github.com/rjamador/cenote/cmd/cenote@latest
 ```
 
-This puts `cenote` in `$(go env GOPATH)/bin`, which has to be in your `PATH`.
+This puts `cenote` in `~/go/bin`, unless you changed `GOPATH` or `GOBIN`. If your
+terminal answers `command not found`, that folder is not in your `PATH`. Add it
+once (with bash, use `~/.bashrc`):
+
+```sh
+echo 'export PATH="$PATH:$HOME/go/bin"' >> ~/.zshrc
+source ~/.zshrc
+```
 
 ## 🤖 Connect your agents
 
