@@ -11,7 +11,7 @@
 
 [English](README.md) · **Español**
 
-<img src="docs/demo.png" width="840" alt="Cenote en una terminal: las memorias recientes a la izquierda y la elegida a la derecha">
+<img src="docs/images/demo.png" width="840" alt="Cenote en una terminal: las memorias recientes a la izquierda y la elegida a la derecha">
 
 </div>
 
@@ -59,7 +59,7 @@ Encuentra los clientes de IA de tu computadora y te deja elegir cuáles pueden
 usar tus memorias. Ejecútalo otra vez para añadir o quitar cualquiera.
 
 <p align="center">
-  <img src="docs/setup.png" width="640" alt="El menú de configuración: los clientes encontrados, cada uno con su archivo de configuración y una marca para elegirlo">
+  <img src="docs/images/setup.png" width="640" alt="El menú de configuración: los clientes encontrados, cada uno con su archivo de configuración y una marca para elegirlo">
 </p>
 
 Conoce Claude Code, Claude Desktop, Codex, Cursor, VS Code, Gemini CLI,
@@ -83,7 +83,7 @@ cenote help                # todo lo demás
 ```
 
 <p align="center">
-  <img src="docs/search.png" width="640" alt="Búsqueda de cart: las coincidencias se subrayan y la memoria reemplazada apunta a la nueva">
+  <img src="docs/images/search.png" width="640" alt="Búsqueda de cart: las coincidencias se subrayan y la memoria reemplazada apunta a la nueva">
 </p>
 
 | Tecla | Acción |
@@ -102,7 +102,7 @@ cenote help                # todo lo demás
 ### Mira cómo se conectan
 
 <p align="center">
-  <img src="docs/map.png" width="840" alt="El mapa de conexiones: cada proyecto tiene su forma y su color, y las líneas unen memorias relacionadas">
+  <img src="docs/images/map.png" width="840" alt="El mapa de conexiones: cada proyecto tiene su forma y su color, y las líneas unen memorias relacionadas">
 </p>
 
 Cada memoria es un punto, y cada proyecto tiene su forma y su color. Las líneas
@@ -113,7 +113,7 @@ ver solo lo que rodea a una memoria.
 ### Conoce lo que tienes, y lo que cuesta
 
 <p align="center">
-  <img src="docs/overview.png" width="840" alt="El panorama: totales, un calendario de memorias guardadas, proyectos, tokens enviados cada día y las memorias que más pesan">
+  <img src="docs/images/overview.png" width="840" alt="El panorama: totales, un calendario de memorias guardadas, proyectos, tokens enviados cada día y las memorias que más pesan">
 </p>
 
 - **Panorama:** lo que guardaste cada día, tus proyectos y temas, cuántos tokens
@@ -122,7 +122,7 @@ ver solo lo que rodea a una memoria.
 - **Revisar:** posibles secretos, duplicados, memorias muy largas
   y memorias sin etiquetas.
 
-Los colores siguen el fondo de tu terminal, [claro](docs/light.png) u oscuro, y
+Los colores siguen el fondo de tu terminal, [claro](docs/images/light.png) u oscuro, y
 el idioma sigue el de tu sistema: español o inglés.
 
 ## 🔎 Cómo busca

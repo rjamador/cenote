@@ -11,7 +11,7 @@
 
 **English** · [Español](README.es.md)
 
-<img src="docs/demo.png" width="840" alt="Cenote in a terminal: recent memories on the left, the selected one on the right">
+<img src="docs/images/demo.png" width="840" alt="Cenote in a terminal: recent memories on the left, the selected one on the right">
 
 </div>
 
@@ -58,7 +58,7 @@ It finds the AI clients on your computer and lets you choose which ones can use
 your memories. Run it again to add or remove any of them.
 
 <p align="center">
-  <img src="docs/setup.png" width="640" alt="The setup menu: a list of the clients found, each with its configuration file and a mark to choose it">
+  <img src="docs/images/setup.png" width="640" alt="The setup menu: a list of the clients found, each with its configuration file and a mark to choose it">
 </p>
 
 It knows Claude Code, Claude Desktop, Codex, Cursor, VS Code, Gemini CLI,
@@ -81,7 +81,7 @@ cenote help             # everything else
 ```
 
 <p align="center">
-  <img src="docs/search.png" width="640" alt="Searching for cart: matches are underlined, and the memory that was replaced points to the new one">
+  <img src="docs/images/search.png" width="640" alt="Searching for cart: matches are underlined, and the memory that was replaced points to the new one">
 </p>
 
 | Key | Action |
@@ -100,7 +100,7 @@ cenote help             # everything else
 ### See how they connect
 
 <p align="center">
-  <img src="docs/map.png" width="840" alt="The map of connections: each project has its own shape and color, and lines join related memories">
+  <img src="docs/images/map.png" width="840" alt="The map of connections: each project has its own shape and color, and lines join related memories">
 </p>
 
 Every memory is a point, and each project has its own shape and color. Bright
@@ -111,7 +111,7 @@ memory.
 ### Know what you have, and what it costs
 
 <p align="center">
-  <img src="docs/overview.png" width="840" alt="The overview: totals, a calendar of saved memories, projects, tokens sent each day and the heaviest memories">
+  <img src="docs/images/overview.png" width="840" alt="The overview: totals, a calendar of saved memories, projects, tokens sent each day and the heaviest memories">
 </p>
 
 - **Overview:** what you saved each day, your projects and topics, how many tokens
@@ -120,7 +120,7 @@ memory.
 - **Review:** possible secrets, duplicates, very long memories and
   memories without tags.
 
-The colors follow the background of your terminal, [light](docs/light.png) or
+The colors follow the background of your terminal, [light](docs/images/light.png) or
 dark, and the language follows your system: English or Spanish.
 
 ## 🔎 How search works
