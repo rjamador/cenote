@@ -51,6 +51,12 @@ func run(args []string, stdout io.Writer, messages *text.Messages) error {
 		return nil
 	case "setup":
 		return connect(args, stdout, messages)
+	case "uninstall":
+		var answers io.Reader
+		if isTerminal(os.Stdin) && isTerminal(stdout) {
+			answers = os.Stdin
+		}
+		return uninstall(args, answers, stdout, messages)
 	case "", "search":
 	case "mcp":
 		if len(args) > 0 {

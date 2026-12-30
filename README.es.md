@@ -62,9 +62,24 @@ administrador. Para actualizar, ejecuta la misma línea otra vez.
   `go install github.com/rjamador/cenote/cmd/cenote@latest`. Queda en
   `~/go/bin`, que tiene que estar en tu `PATH`.
 
-Para desinstalar, ejecuta `cenote setup` y desconecta tus agentes, y después borra
-el programa: `~/.local/bin/cenote`, o `%LOCALAPPDATA%\Programs\cenote` en Windows.
-Tus memorias siguen en `~/.cenote` hasta que las borres.
+</details>
+
+<details>
+<summary>Desinstalar</summary>
+
+```sh
+cenote uninstall
+```
+
+Funciona sin red. Primero enseña lo que va a quitar y pregunta; después desconecta
+tus agentes, borra el programa y limpia tu `PATH`.
+
+**Tus memorias se quedan** en `~/.cenote/memory.db`, por si vuelves, salvo que
+escribas `borrar` cuando pregunte por ellas. Eso no se puede deshacer.
+
+En un script, `cenote uninstall --yes` no pregunta y conserva las memorias; añade
+`--delete-memories` para borrarlas también. Si tu terminal no encuentra `cenote`,
+[uninstall.sh](uninstall.sh) y [uninstall.ps1](uninstall.ps1) lo buscan.
 
 </details>
 

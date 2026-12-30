@@ -28,7 +28,7 @@ flowchart TD
 | `internal/store` | The only one that speaks SQL: schema, saving, search, usage log | Know who is asking |
 | `internal/insight` | Works out connections, token estimates and problems from memories already loaded | Read or write the database |
 | `internal/mcpserver` | The three tools for agents and their instructions | Offer a way to delete or overwrite |
-| `internal/setup` | Edits the settings of each AI client | Touch anything but its own entry |
+| `internal/setup` | Edits the settings of each AI client, and undoes the installation | Touch anything that Cenote did not add |
 | `internal/tui` | Everything that a person sees, also the output of commands | Draw stored text without `plain` |
 | `internal/text` | Messages in English and Spanish | |
 
@@ -106,6 +106,12 @@ when first needed and thrown away when the database changes.
 settings, how to know if it is installed, and its format. **To support another
 client** that uses `mcpServers` in JSON, one line there is enough. `json.go` and
 `toml.go` edit the text in place, and `replace` writes it in one step.
+
+`cenote uninstall` disconnects the clients, deletes the program (`uninstall.go`),
+undoes what the installers did to the `PATH` (`path_other.go`, `path_windows.go`)
+and, only if the person asks, deletes the memories. They go last: if something
+fails before, they are still there. If `install.sh` or `install.ps1` change what
+they write, change those files too.
 
 ## Speed
 

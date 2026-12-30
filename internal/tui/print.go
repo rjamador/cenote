@@ -200,6 +200,34 @@ func (p *Printer) Error(err error) {
 	}
 }
 
+// Uninstall says what is going to be removed, before asking. A count below zero is
+// unknown.
+func (p *Printer) Uninstall(clients []string, program, database string, count int, exists bool) {
+	t, s := p.th, p.msg
+	agents, memories := strings.Join(clients, ", "), s.UninstallNone
+	if agents == "" {
+		agents = s.UninstallNone
+	}
+	if exists {
+		memories = ShortPath(database)
+		if count >= 0 {
+			memories = fmt.Sprintf("%d · %s", count, memories)
+		}
+	}
+	p.line("")
+	p.line(" " + t.gradient("◉ "+s.UninstallTitle, lipgloss.NewStyle().Bold(true), t.surface, t.mid))
+	p.line("")
+	for _, row := range [][2]string{{s.UninstallAgents, agents}, {s.UninstallProgram, ShortPath(program)}, {s.UninstallMemories, memories}} {
+		p.line(" " + fg(t.water).Bold(true).Render(fmt.Sprintf("%-10s", row[0])) + fg(t.text).Render(row[1]))
+	}
+	p.line("")
+}
+
+// Ask writes a question and leaves the cursor after it.
+func (p *Printer) Ask(question string) {
+	fmt.Fprint(p.out, " "+fg(p.th.text).Render(question)+" ")
+}
+
 // Clients writes the clients of this computer and which ones are connected.
 func (p *Printer) Clients(choices []Choice) {
 	t, s := p.th, p.msg

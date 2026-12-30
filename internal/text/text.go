@@ -58,6 +58,13 @@ type Messages struct {
 	SetupDone, SetupRemoved                            string // name, path
 	SetupUnknown                                       string // ID, valid IDs
 	SetupHow, SetupRestart, SetupNothing, SetupNone    string
+
+	UninstallTitle, UninstallNone                        string
+	UninstallAgents, UninstallProgram, UninstallMemories string
+	UninstallAsk, UninstallHow, UninstallBlocked         string
+	UninstallAskMemories, UninstallWord                  string // the word to type; that word
+	UninstallProgramDone, UninstallPathDone              string
+	UninstallMemoriesDone, UninstallKept, UninstallOther string // nothing, path, path
 }
 
 var english = Messages{
@@ -75,6 +82,7 @@ Agents:
   cenote mcp                run the MCP server; clients do this on their own
 
 Other:
+  cenote uninstall          remove Cenote; it asks before deleting your memories
   cenote version            show the version
   cenote help               show this help
 
@@ -134,6 +142,16 @@ Environment:
 	SetupHow:     "say which clients: cenote setup --remove codex",
 	SetupRestart: "Restart them to start using your memories.", SetupNothing: "Nothing to change.",
 	SetupNone: "No known AI client was found here. You can still name one: see \"cenote help\".",
+
+	UninstallTitle: "Uninstall Cenote", UninstallNone: "none",
+	UninstallAgents: "Agents", UninstallProgram: "Program", UninstallMemories: "Memories",
+	UninstallAsk:         "Disconnect the agents and delete the program? [y/N]",
+	UninstallAskMemories: "Delete your memories too? It cannot be undone. Type %q, or press enter to keep them:",
+	UninstallWord:        "delete",
+	UninstallHow:         "nothing was deleted: this has to be confirmed in a terminal. To do it without questions: cenote uninstall --yes (keeps your memories; add --delete-memories to delete them too)",
+	UninstallBlocked:     "nothing else was deleted. Fix that file, or take cenote out of it, and try again",
+	UninstallProgramDone: "Deleted the program", UninstallPathDone: "Cleaned the PATH",
+	UninstallMemoriesDone: "Deleted your memories", UninstallKept: "Your memories are still in %s", UninstallOther: "There is another cenote in %s",
 }
 
 var spanish = Messages{
@@ -151,6 +169,7 @@ Agentes:
   cenote mcp                  iniciar el servidor MCP; los clientes lo hacen solos
 
 Otros:
+  cenote uninstall            quitar cenote; pregunta antes de borrar tus memorias
   cenote version              mostrar la versión
   cenote help                 mostrar esta ayuda
 
@@ -210,6 +229,16 @@ Entorno:
 	SetupHow:     "falta qué clientes: cenote setup --remove codex",
 	SetupRestart: "Reinícialos para que empiecen a usar tus memorias.", SetupNothing: "Nada que cambiar.",
 	SetupNone: "No se encontró ningún cliente de IA conocido. Aun así puedes nombrar uno: mira \"cenote help\".",
+
+	UninstallTitle: "Desinstalar cenote", UninstallNone: "nada",
+	UninstallAgents: "Agentes", UninstallProgram: "Programa", UninstallMemories: "Memorias",
+	UninstallAsk:         "¿Desconectar los agentes y borrar el programa? [s/N]",
+	UninstallAskMemories: "¿Borrar también tus memorias? No se puede deshacer. Escribe %q, o pulsa enter para conservarlas:",
+	UninstallWord:        "borrar",
+	UninstallHow:         "no se borró nada: hay que confirmarlo en una terminal. Para hacerlo sin preguntas: cenote uninstall --yes (conserva tus memorias; añade --delete-memories para borrarlas también)",
+	UninstallBlocked:     "no se borró nada más. Arregla ese archivo, o quita cenote de él, e inténtalo otra vez",
+	UninstallProgramDone: "Programa borrado", UninstallPathDone: "PATH limpio",
+	UninstallMemoriesDone: "Memorias borradas", UninstallKept: "Tus memorias siguen en %s", UninstallOther: "Hay otro cenote en %s",
 }
 
 // For returns the messages in the language of a locale such as "es_MX.UTF-8".

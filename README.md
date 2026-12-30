@@ -61,9 +61,24 @@ same line again to update.
   `go install github.com/rjamador/cenote/cmd/cenote@latest`. It goes to
   `~/go/bin`, which has to be in your `PATH`.
 
-To uninstall, run `cenote setup` and disconnect your agents, and then delete the
-program: `~/.local/bin/cenote`, or `%LOCALAPPDATA%\Programs\cenote` on Windows. Your
-memories stay in `~/.cenote` until you delete them.
+</details>
+
+<details>
+<summary>Uninstall</summary>
+
+```sh
+cenote uninstall
+```
+
+It works without a network. It shows what it is going to remove and asks first,
+then disconnects your agents, deletes the program and cleans your `PATH`.
+
+**Your memories stay** in `~/.cenote/memory.db`, in case you come back, unless you
+type `delete` when it asks about them. That cannot be undone.
+
+In a script, `cenote uninstall --yes` does not ask and keeps the memories; add
+`--delete-memories` to delete them too. If your terminal does not find `cenote`,
+[uninstall.sh](uninstall.sh) and [uninstall.ps1](uninstall.ps1) look for it.
 
 </details>
 

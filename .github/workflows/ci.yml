@@ -76,6 +76,9 @@ jobs:
           sh <install.sh
           test "$("$CENOTE_INSTALL_DIR/cenote" version)" = "cenote v0.0.0"
           grep -c "cenote test" ~/.bashrc ~/.bash_profile ~/.profile 2>/dev/null | grep -q ":1$"
+          sh uninstall.sh --yes
+          test ! -e "$CENOTE_INSTALL_DIR/cenote"
+          ! grep -s "cenote test" ~/.bashrc ~/.bash_profile ~/.profile
       - if: runner.os == 'Windows'
         shell: powershell
         run: |
@@ -85,3 +88,7 @@ jobs:
           if ((cenote version) -ne 'cenote v0.0.0') { throw 'wrong program' }
           $path = [Environment]::GetEnvironmentVariable('Path', 'User')
           if (@($path.Split(';') -like '*\Programs\cenote').Count -ne 1) { throw "wrong PATH: $path" }
+          .\uninstall.ps1 --yes
+          if (Test-Path "$env:LOCALAPPDATA\Programs\cenote") { throw 'the program is still there' }
+          $path = [Environment]::GetEnvironmentVariable('Path', 'User')
+          if ($path -like '*\Programs\cenote*') { throw "wrong PATH: $path" }

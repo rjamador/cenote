@@ -10,6 +10,7 @@ the program itself works is in [architecture](architecture.md).
 | `cmd/`, `internal/` | The code. See [architecture](architecture.md) |
 | `docs/` | Documents, with their pictures in `docs/images/` |
 | `install.sh`, `install.ps1` | Install or update Cenote with one line, on macOS and Linux, and on Windows |
+| `uninstall.sh`, `uninstall.ps1` | Find the program and run `cenote uninstall`, for terminals that do not find it |
 | `scripts/build-release.sh` | Builds the programs of a release |
 | `.github/workflows/` | What GitHub runs: [checks](#checks) and [releases](#releases) |
 | `.github/dependabot.yml` | Monthly updates of dependencies and actions |
@@ -31,6 +32,7 @@ There are few, on purpose, and all of them compile without C.
 | `github.com/modelcontextprotocol/go-sdk` | The MCP protocol |
 | `charm.land/bubbletea`, `bubbles`, `lipgloss` | The interface |
 | `github.com/charmbracelet/colorprofile`, `x/ansi`, `x/term` | Colors, text width and size of the terminal |
+| `golang.org/x/sys` | Taking the program out of the `PATH` on Windows |
 | `github.com/tailscale/hujson` | Editing JSON without losing comments or order |
 
 ## Checks
@@ -43,7 +45,7 @@ release.
 | `test` | `go vet` and the tests with the race detector, on Linux, macOS and Windows |
 | `lint` | Format, `go.mod`, outdated idioms (`go fix`), `staticcheck`, and known vulnerabilities (`govulncheck`) |
 | `build` | That the programs of a release build for the six systems |
-| `install` | That the installers work on the three systems, with a program built there |
+| `install` | That the installers and `cenote uninstall` work on the three systems, with a program built there |
 
 The tests run with the oldest Go that `go.mod` accepts. The other jobs and the
 releases use the newest one, because each version fixes vulnerabilities of the
