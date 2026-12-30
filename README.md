@@ -35,20 +35,37 @@ and the water kept some intact for centuries.
 
 ## 📦 Install
 
-With Go 1.26 or newer:
+On macOS and Linux:
 
 ```sh
-go install github.com/rjamador/cenote/cmd/cenote@latest
+curl -fsSL https://raw.githubusercontent.com/rjamador/cenote/main/install.sh | sh
 ```
 
-This puts `cenote` in `~/go/bin`, unless you changed `GOPATH` or `GOBIN`. If your
-terminal answers `command not found`, that folder is not in your `PATH`. Add it
-once (with bash, use `~/.bashrc`):
+On Windows, in PowerShell:
 
-```sh
-echo 'export PATH="$PATH:$HOME/go/bin"' >> ~/.zshrc
-source ~/.zshrc
+```powershell
+irm https://raw.githubusercontent.com/rjamador/cenote/main/install.ps1 | iex
 ```
+
+Nothing else is needed. The [script](install.sh) downloads the program for your
+system, compares it with its checksum, puts it in a folder of your user and adds
+that folder to your `PATH`. It never asks for an administrator password. Run the
+same line again to update.
+
+<details>
+<summary>Other ways</summary>
+
+- **By hand:** download the file for your system from
+  [Releases](https://github.com/rjamador/cenote/releases/latest).
+- **With Go 1.26 or newer:**
+  `go install github.com/rjamador/cenote/cmd/cenote@latest`. It goes to
+  `~/go/bin`, which has to be in your `PATH`.
+
+To uninstall, run `cenote setup` and disconnect your agents, and then delete the
+program: `~/.local/bin/cenote`, or `%LOCALAPPDATA%\Programs\cenote` on Windows. Your
+memories stay in `~/.cenote` until you delete them.
+
+</details>
 
 ## 🤖 Connect your agents
 

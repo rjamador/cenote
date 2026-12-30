@@ -53,3 +53,35 @@ jobs:
           go-version: stable
           check-latest: true
       - run: ./scripts/build-release.sh v0.0.0
+
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          check-latest: true
+      - run: ./scripts/build-release.sh v0.0.0 "$(go env GOOS)/$(go env GOARCH)"
+        shell: bash
+      # Twice, because the second time is an update.
+      - if: runner.os != 'Windows'
+        run: |
+          export CENOTE_URL="file://$PWD/dist" SHELL=/bin/bash CENOTE_INSTALL_DIR="$HOME/cenote test"
+          sh <install.sh
+          sh <install.sh
+          test "$("$CENOTE_INSTALL_DIR/cenote" version)" = "cenote v0.0.0"
+          grep -c "cenote test" ~/.bashrc ~/.bash_profile ~/.profile 2>/dev/null | grep -q ":1$"
+      - if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $env:CENOTE_URL = 'file:///' + ($PWD.Path -replace '\\', '/') + '/dist'
+          Get-Content -Raw install.ps1 | Invoke-Expression
+          Get-Content -Raw install.ps1 | Invoke-Expression
+          if ((cenote version) -ne 'cenote v0.0.0') { throw 'wrong program' }
+          $path = [Environment]::GetEnvironmentVariable('Path', 'User')
+          if (@($path.Split(';') -like '*\Programs\cenote').Count -ne 1) { throw "wrong PATH: $path" }

@@ -9,6 +9,7 @@ the program itself works is in [architecture](architecture.md).
 |---|---|
 | `cmd/`, `internal/` | The code. See [architecture](architecture.md) |
 | `docs/` | Documents, with their pictures in `docs/images/` |
+| `install.sh`, `install.ps1` | Install or update Cenote with one line, on macOS and Linux, and on Windows |
 | `scripts/build-release.sh` | Builds the programs of a release |
 | `.github/workflows/` | What GitHub runs: [checks](#checks) and [releases](#releases) |
 | `.github/dependabot.yml` | Monthly updates of dependencies and actions |
@@ -42,6 +43,7 @@ release.
 | `test` | `go vet` and the tests with the race detector, on Linux, macOS and Windows |
 | `lint` | Format, `go.mod`, outdated idioms (`go fix`), `staticcheck`, and known vulnerabilities (`govulncheck`) |
 | `build` | That the programs of a release build for the six systems |
+| `install` | That the installers work on the three systems, with a program built there |
 
 The tests run with the oldest Go that `go.mod` accepts. The other jobs and the
 releases use the newest one, because each version fixes vulnerabilities of the
@@ -90,9 +92,14 @@ nothing is published.
 
 | System | File |
 |---|---|
-| macOS | `cenote_<version>_darwin_{amd64,arm64}.tar.gz` |
-| Linux | `cenote_<version>_linux_{amd64,arm64}.tar.gz` |
-| Windows | `cenote_<version>_windows_{amd64,arm64}.tar.gz` |
+| macOS | `cenote_darwin_{amd64,arm64}.tar.gz` |
+| Linux | `cenote_linux_{amd64,arm64}.tar.gz` |
+| Windows | `cenote_windows_{amd64,arm64}.tar.gz` |
+
+The names have no version, so that the installers find them in
+`releases/latest/download`: do not change them. The installers are read from `main`,
+so a change there reaches people at once. The repository has to be public for them
+to work.
 
 `go install …@latest` needs no release file: Go builds the tag from the source.
 

@@ -7,6 +7,7 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Installers for macOS, Linux and Windows: one line, without Go.
 - `cenote`: terminal interface to browse, search, write, edit and delete
   memories, for light and dark terminals.
 - A map of how memories connect, an overview with tokens and use, and a review of
