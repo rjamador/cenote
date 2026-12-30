@@ -105,7 +105,9 @@ func (m *model) reload() {
 		m.fail(err)
 		return
 	}
-	items, err := m.st.Search(store.Query{Text: m.input.Value(), Replaced: m.replaced, Limit: listLimit})
+	q := store.ParseQuery(m.input.Value())
+	q.Replaced, q.Limit = m.replaced, listLimit
+	items, err := m.st.Search(q)
 	if err != nil {
 		m.fail(err)
 		return
@@ -548,7 +550,7 @@ func (m *model) drawEmpty(width, height int) []string {
 // read prepares a memory for the reader.
 func (m *model) read(r *store.Result, width int) []string {
 	t := m.th
-	marks := highlighter(m.input.Value())
+	marks := highlighter(store.ParseQuery(m.input.Value()).Text)
 	var out []string
 	for _, l := range strings.Split(ansi.Wrap(plain(r.Title), max(width, 1), ""), "\n") {
 		out = append(out, t.paint(l, fg(t.surface).Bold(true), marks))

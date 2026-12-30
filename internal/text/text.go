@@ -36,7 +36,7 @@ var english = Messages{
 
 Usage:
   cenote                   browse, search and edit your memories
-  cenote search <words>    print the memories that match
+  cenote search <words>    print the memories that match ("#tag" filters)
   cenote mcp               run the MCP server, for agents (stdio)
   cenote version           show the version
 
@@ -47,7 +47,7 @@ Environment:
 `,
 	NoResults: "Nothing found.",
 	Memories:  "memories", Memory: "memory", Replaced: "replaced",
-	SearchHint: "Search your memories…",
+	SearchHint: "Search… or #tag",
 	List:       "Recent", Results: "Results",
 	ReplacedBy: "replaced by #%d", Updated: "%s ago",
 	EmptyTitle:    "The water is still.",
@@ -72,7 +72,7 @@ var spanish = Messages{
 
 Uso:
   cenote                      explorar, buscar y editar tus memorias
-  cenote search <palabras>    mostrar las memorias que coinciden
+  cenote search <palabras>    mostrar las memorias que coinciden ("#etiqueta" filtra)
   cenote mcp                  iniciar el servidor MCP, para agentes (stdio)
   cenote version              mostrar la versión
 
@@ -83,7 +83,7 @@ Variables de entorno:
 `,
 	NoResults: "No se encontró nada.",
 	Memories:  "memorias", Memory: "memoria", Replaced: "reemplazadas",
-	SearchHint: "Busca en tus memorias…",
+	SearchHint: "Busca… o #etiqueta",
 	List:       "Recientes", Results: "Resultados",
 	ReplacedBy: "reemplazada por #%d", Updated: "hace %s",
 	EmptyTitle:    "El agua está en calma.",

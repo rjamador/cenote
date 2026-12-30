@@ -14,14 +14,56 @@ type Query struct {
 	Limit    int    // 0 means 20
 }
 
+// ParseQuery reads what a person types: a word such as #go is a tag, and the
+// rest is text.
+func ParseQuery(s string) Query {
+	var q Query
+	var words []string
+	for _, w := range strings.Fields(s) {
+		if tag, ok := strings.CutPrefix(w, "#"); ok && tag != "" && q.Tag == "" {
+			q.Tag = tag
+			continue
+		}
+		words = append(words, w)
+	}
+	q.Text = strings.Join(words, " ")
+	return q
+}
+
 // Result is a memory that was found.
 type Result struct {
 	Memory
 	Snippet string // the part of the content that matches best
 }
 
+// firstTag is the first tag of a memory, which by convention is its project.
+const firstTag = "substr(m.tags, 1, instr(m.tags || ',', ',') - 1)"
+
+// projectsIn returns the projects that a text names.
+func (s *Store) projectsIn(text string) ([]any, error) {
+	rows, err := s.db.Query("SELECT DISTINCT " + firstTag + " FROM memories m WHERE m.tags <> ''")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	text = " " + strings.Join(splitWords(text), " ") + " "
+	var out []any
+	for rows.Next() {
+		var tag string
+		if err := rows.Scan(&tag); err != nil {
+			return nil, err
+		}
+		if words := splitWords(tag); len(words) > 0 && strings.Contains(text, " "+strings.Join(words, " ")+" ") {
+			out = append(out, tag)
+		}
+	}
+	return out, rows.Err()
+}
+
 // Search returns the memories that match, best first. A memory matches if it
-// has any of the words; the more of them it has, the better.
+// has any of the words; the more of them it has, the better. If the text names
+// a project, its memories go first: a project has many memories, so its name
+// alone would weigh very little.
 func (s *Store) Search(q Query) ([]Result, error) {
 	if q.Limit <= 0 {
 		q.Limit = 20
@@ -45,6 +87,16 @@ func (s *Store) Search(q Query) ([]Result, error) {
 	}
 	if tags := cleanTags([]string{q.Tag}); len(tags) > 0 {
 		where, args = append(where, "instr(',' || m.tags || ',', ?) > 0"), append(args, ","+tags[0]+",")
+	}
+	if match != "" {
+		projects, err := s.projectsIn(q.Text)
+		if err != nil {
+			return nil, err
+		}
+		if len(projects) > 0 {
+			order = firstTag + " IN (?" + strings.Repeat(", ?", len(projects)-1) + ") DESC, " + order
+			args = append(args, projects...)
+		}
 	}
 	query := "SELECT " + columns + ", " + snippet + " FROM " + from
 	if len(where) > 0 {
@@ -92,12 +144,16 @@ var stopWords = func() map[string]bool {
 	return m
 }()
 
+func splitWords(text string) []string {
+	return strings.FieldsFunc(strings.ToLower(text), func(r rune) bool {
+		return !unicode.IsLetter(r) && !unicode.IsNumber(r) && !unicode.IsMark(r)
+	})
+}
+
 // matchExpr turns free text into an FTS5 query. Every word is quoted, so no
 // input can be read as FTS5 syntax.
 func matchExpr(text string) string {
-	words := strings.FieldsFunc(strings.ToLower(text), func(r rune) bool {
-		return !unicode.IsLetter(r) && !unicode.IsNumber(r) && !unicode.IsMark(r)
-	})
+	words := splitWords(text)
 	var useful, all []string
 	seen := map[string]bool{}
 	for _, w := range words {

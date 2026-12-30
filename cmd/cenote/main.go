@@ -88,7 +88,7 @@ func databasePath() (string, error) {
 }
 
 func search(st *store.Store, words string, stdout io.Writer, messages *text.Messages) error {
-	results, err := st.Search(store.Query{Text: words})
+	results, err := st.Search(store.ParseQuery(words))
 	if err != nil {
 		return err
 	}

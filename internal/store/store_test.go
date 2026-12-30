@@ -163,6 +163,29 @@ func TestSearch(t *testing.T) {
 	}
 }
 
+// A rare word must not beat the project that the search names.
+func TestSearchPutsTheNamedProjectFirst(t *testing.T) {
+	s := open(t)
+	save(t, s, "Arena", "Decisiones del usuario", "arena-caos")
+	want := map[string]bool{}
+	for i := range 10 {
+		want[fmt.Sprint(save(t, s, fmt.Sprint("Almena ", i), "decision", "almena", "go"))] = true
+	}
+	found := strings.Fields(ids(t, s, Query{Text: "decisiones almena"}))
+	if len(found) != 11 || found[10] != "1" {
+		t.Errorf("found %v, want #1 last", found)
+	}
+	if got := strings.Fields(ids(t, s, Query{Text: "decision arena caos"})); got[0] != "1" {
+		t.Errorf("a project of two words: found %v, want #1 first", got)
+	}
+}
+
+func TestParseQuery(t *testing.T) {
+	if q := ParseQuery("  error #Go in # ci"); q.Tag != "Go" || q.Text != "error in # ci" {
+		t.Errorf("ParseQuery = %+v", q)
+	}
+}
+
 func TestSeveralProcesses(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "memory.db")
 	const stores, each = 4, 25
