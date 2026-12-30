@@ -37,6 +37,7 @@ type Draft struct {
 	Content string
 	Tags    []string
 	Author  string
+	Related []int64 // memories to connect it with
 }
 
 func (d *Draft) clean() error {
@@ -71,10 +72,9 @@ func cleanTags(tags []string) []string {
 // processes.
 type Store struct{ db *sql.DB }
 
-// user_version of the current schema.
-const schemaVersion = 1
-
-const schema = `
+// migrations bring a database up to date, one version at a time. The position
+// of the last one that ran is in user_version. Never change a released one.
+var migrations = []string{`
 CREATE TABLE memories (
 	-- AUTOINCREMENT: agents write IDs down, so a deleted one is never reused.
 	id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -108,7 +108,30 @@ CREATE TRIGGER memories_au AFTER UPDATE OF title, content, tags ON memories BEGI
 	INSERT INTO memories_fts(rowid, title, content, tags)
 	VALUES (new.id, new.title, new.content, new.tags);
 END;
-`
+`, `
+CREATE TABLE links (
+	source   INTEGER NOT NULL REFERENCES memories(id) ON DELETE CASCADE,
+	target   INTEGER NOT NULL REFERENCES memories(id) ON DELETE CASCADE,
+	relation TEXT NOT NULL,
+	PRIMARY KEY (source, target, relation),
+	CHECK (source <> target)
+) WITHOUT ROWID;
+CREATE INDEX links_target ON links(target);
+
+-- What agents asked for. It never leaves this file.
+CREATE TABLE uses (
+	id      INTEGER PRIMARY KEY,
+	at      INTEGER NOT NULL,
+	client  TEXT NOT NULL,
+	tool    TEXT NOT NULL,
+	memory  INTEGER REFERENCES memories(id) ON DELETE SET NULL,
+	query   TEXT NOT NULL DEFAULT '',
+	results INTEGER NOT NULL DEFAULT 0,
+	tokens  INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX uses_at ON uses(at);
+CREATE INDEX uses_memory ON uses(memory);
+`}
 
 // Open opens the database at path and creates it if it does not exist.
 func Open(path string) (*Store, error) {
@@ -166,14 +189,15 @@ func (s *Store) migrate() error {
 		if err := tx.QueryRow("PRAGMA user_version").Scan(&version); err != nil {
 			return err
 		}
-		switch {
-		case version == schemaVersion:
-			return nil
-		case version > schemaVersion:
+		if version > len(migrations) {
 			return errors.New("the database was made by a newer version of cenote")
 		}
-		_, err := tx.Exec(schema + fmt.Sprintf("PRAGMA user_version = %d;", schemaVersion))
-		return err
+		for ; version < len(migrations); version++ {
+			if _, err := tx.Exec(migrations[version] + fmt.Sprintf("PRAGMA user_version = %d;", version+1)); err != nil {
+				return err
+			}
+		}
+		return nil
 	})
 }
 
@@ -216,7 +240,7 @@ func (s *Store) Save(d Draft, replaces int64) (id int64, created bool, err error
 			err := tx.QueryRow(`SELECT id FROM memories
 				WHERE title = ? AND content = ? AND replaced_by IS NULL`, d.Title, d.Content).Scan(&id)
 			if err == nil {
-				return nil
+				return relate(tx, id, d.Related)
 			}
 			if !errors.Is(err, sql.ErrNoRows) {
 				return err
@@ -233,9 +257,11 @@ func (s *Store) Save(d Draft, replaces int64) (id int64, created bool, err error
 		}
 		created = true
 		if replaces != 0 {
-			_, err = tx.Exec("UPDATE memories SET replaced_by = ? WHERE id = ?", id, replaces)
+			if _, err := tx.Exec("UPDATE memories SET replaced_by = ? WHERE id = ?", id, replaces); err != nil {
+				return err
+			}
 		}
-		return err
+		return relate(tx, id, d.Related)
 	})
 	if err != nil {
 		return 0, false, err

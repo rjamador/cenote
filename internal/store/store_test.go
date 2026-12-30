@@ -1,6 +1,7 @@
 package store
 
 import (
+	"database/sql"
 	"errors"
 	"fmt"
 	"os"
@@ -9,6 +10,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 )
 
 func open(t testing.TB) *Store {
@@ -275,5 +277,70 @@ func BenchmarkSearch(b *testing.B) {
 		if _, err := s.Search(Query{Text: "cache42 timeout17"}); err != nil {
 			b.Fatal(err)
 		}
+	}
+}
+
+func TestMigrateFromTheFirstVersion(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "memory.db")
+	db, err := sql.Open("sqlite", path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(migrations[0] + `PRAGMA user_version = 1;
+		INSERT INTO memories(title, content, created_at, updated_at) VALUES ('kept', 'old data', 1, 1)`); err != nil {
+		t.Fatal(err)
+	}
+	db.Close()
+	s, err := Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	if got := ids(t, s, Query{Text: "old data"}); got != "1" {
+		t.Errorf("found %q after migrating", got)
+	}
+	if _, _, err := s.Save(Draft{Title: "new", Content: "x", Related: []int64{1}}, 0); err != nil {
+		t.Error(err)
+	}
+}
+
+func TestLinks(t *testing.T) {
+	s := open(t)
+	a, b := save(t, s, "a", "x"), save(t, s, "b", "x")
+	for range 2 { // the second time, the memory already exists
+		if _, _, err := s.Save(Draft{Title: "c", Content: "x", Related: []int64{a, b, a}}, 0); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if links, _ := s.Links(); len(links) != 2 {
+		t.Errorf("links = %+v", links)
+	}
+	if _, _, err := s.Save(Draft{Title: "d", Content: "x", Related: []int64{99}}, 0); !errors.Is(err, ErrNotFound) {
+		t.Errorf("a link to nothing: %v", err)
+	}
+	if n, _, _ := s.Count(); n != 3 {
+		t.Error("a memory with a broken link was saved")
+	}
+	s.Delete(a)
+	if links, _ := s.Links(); len(links) != 1 {
+		t.Errorf("links after deleting = %+v", links)
+	}
+}
+
+func TestUses(t *testing.T) {
+	s := open(t)
+	id := save(t, s, "a", "x")
+	s.db.Exec("INSERT INTO uses(at, client, tool) VALUES (1, 'old', 'read')")
+	for _, u := range []Use{{Client: "c", Tool: "read", Memory: id, Tokens: 7}, {Client: "c", Tool: "search", Query: "q"}} {
+		if err := s.Log(u); err != nil {
+			t.Fatal(err)
+		}
+	}
+	uses, err := s.Uses(time.Now().Add(-time.Hour))
+	if err != nil || len(uses) != 2 || uses[0].Memory != id || uses[0].Tokens != 7 || uses[1].Query != "q" {
+		t.Errorf("uses = %+v, %v", uses, err)
+	}
+	if all, _ := s.Uses(time.Unix(0, 0)); len(all) != 2 {
+		t.Error("uses older than a year were kept")
 	}
 }
