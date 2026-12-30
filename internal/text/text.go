@@ -29,6 +29,22 @@ type Messages struct {
 	Move, Read, Search, New, Edit string
 	Delete, Copy, Quit, Back      string
 	Scroll, Done, Clear           string
+	Connect, Center, WholeMap     string
+	Views                         string
+
+	TabList, TabGraph, TabStats, TabReview string
+	AboutTokens                            string // number
+
+	Connections, NoConnections                       string
+	RelReplaces, RelReplacedBy, RelContradicts       string
+	RelDependsOn, RelNeededBy, RelRelated            string
+	TokensStored, TokensSent, TokensSession, Reads   string
+	Saved52, Projects, NoProject, TokensPerDay       string
+	Heaviest, MostRead, WrittenBy, Missed, Topics    string
+	NoUse, NoMissed, Months                          string
+	ProblemSecret, ProblemConflict, ProblemDuplicate string
+	ProblemHeavy, ProblemUntagged                    string
+	AdviceSecret, AdviceUntagged, AllGood            string
 }
 
 var english = Messages{
@@ -65,6 +81,21 @@ Environment:
 	Move:     "move", Read: "read", Search: "search", New: "new", Edit: "edit",
 	Delete: "delete", Copy: "copy", Quit: "quit", Back: "back",
 	Scroll: "scroll", Done: "done", Clear: "clear",
+	Connect: "connections", Center: "look around", WholeMap: "whole map",
+	Views:   "views",
+	TabList: "Memories", TabGraph: "Connections", TabStats: "Overview", TabReview: "Review",
+	AboutTokens: "≈%s tokens",
+	Connections: "Connections", NoConnections: "None yet. Agents connect memories when they save, and those that share uncommon tags connect on their own.",
+	RelReplaces: "replaces", RelReplacedBy: "replaced by", RelContradicts: "contradicts",
+	RelDependsOn: "depends on", RelNeededBy: "needed by", RelRelated: "related",
+	TokensStored: "tokens stored", TokensSent: "tokens sent, 30 days", TokensSession: "tokens per session", Reads: "reads, 30 days",
+	Saved52: "Saved each day", Projects: "Projects", NoProject: "(none)", TokensPerDay: "Tokens sent to agents, 30 days",
+	Heaviest: "Heaviest to read", MostRead: "Most read, 30 days", WrittenBy: "Written by", Missed: "Searches that found nothing", Topics: "Topics",
+	NoUse: "Nothing yet. This fills up as your agents use their memory.", NoMissed: "None in 30 days.",
+	Months:        "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec",
+	ProblemSecret: "Possible secret", ProblemConflict: "Contradiction", ProblemDuplicate: "Almost the same",
+	ProblemHeavy: "Very long", ProblemUntagged: "No tags",
+	AdviceSecret: "It looks like a password or a key. Remove it here and change it where it is used.", AdviceUntagged: "Agents that filter by project will not find it.", AllGood: "Clear water: nothing needs your attention.",
 }
 
 var spanish = Messages{
@@ -101,6 +132,21 @@ Variables de entorno:
 	Move:     "mover", Read: "leer", Search: "buscar", New: "nueva", Edit: "editar",
 	Delete: "borrar", Copy: "copiar", Quit: "salir", Back: "volver",
 	Scroll: "desplazar", Done: "listo", Clear: "limpiar",
+	Connect: "conexiones", Center: "ver alrededor", WholeMap: "todo el mapa",
+	Views:   "vistas",
+	TabList: "Memorias", TabGraph: "Conexiones", TabStats: "Panorama", TabReview: "Revisar",
+	AboutTokens: "≈%s tokens",
+	Connections: "Conexiones", NoConnections: "Ninguna todavía. Los agentes conectan memorias al guardar, y las que comparten etiquetas poco comunes se conectan solas.",
+	RelReplaces: "reemplaza a", RelReplacedBy: "reemplazada por", RelContradicts: "contradice",
+	RelDependsOn: "depende de", RelNeededBy: "la necesita", RelRelated: "relacionada",
+	TokensStored: "tokens guardados", TokensSent: "tokens enviados, 30 días", TokensSession: "tokens por sesión", Reads: "lecturas, 30 días",
+	Saved52: "Guardadas cada día", Projects: "Proyectos", NoProject: "(ninguno)", TokensPerDay: "Tokens enviados a agentes, 30 días",
+	Heaviest: "Las que más pesan al leer", MostRead: "Más leídas, 30 días", WrittenBy: "Escritas por", Missed: "Búsquedas sin resultados", Topics: "Temas",
+	NoUse: "Nada todavía. Se irá llenando cuando tus agentes usen su memoria.", NoMissed: "Ninguna en 30 días.",
+	Months:        "ene feb mar abr may jun jul ago sep oct nov dic",
+	ProblemSecret: "Posible secreto", ProblemConflict: "Contradicción", ProblemDuplicate: "Casi iguales",
+	ProblemHeavy: "Muy larga", ProblemUntagged: "Sin etiquetas",
+	AdviceSecret: "Parece una contraseña o una clave. Quítala de aquí y cámbiala donde se use.", AdviceUntagged: "Los agentes que filtran por proyecto no la encontrarán.", AllGood: "Agua clara: nada necesita tu atención.",
 }
 
 // For returns the messages in the language of a locale such as "es_MX.UTF-8".

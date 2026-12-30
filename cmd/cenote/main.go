@@ -73,7 +73,11 @@ func run(args []string, stdout io.Writer, messages *text.Messages) error {
 	case "search":
 		return search(st, strings.Join(args, " "), stdout, messages)
 	}
-	return tui.Run(st, messages)
+	tokens, err := mcpserver.SessionTokens(st)
+	if err != nil {
+		return err
+	}
+	return tui.Run(st, messages, tokens)
 }
 
 func databasePath() (string, error) {

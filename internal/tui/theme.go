@@ -12,6 +12,7 @@ type theme struct {
 	surface, water, mid, deep color.Color
 	selected                  color.Color // background of the selected row
 	text, dim, code, alert    color.Color
+	projects                  []color.Color // as many as symbols
 }
 
 func newTheme(dark bool) theme {
@@ -27,6 +28,10 @@ func newTheme(dark bool) theme {
 		dim:      c("#5B6F91", "#7C93B8"),
 		code:     c("#0F5E9C", "#9CCBF5"),
 		alert:    c("#C2334D", "#FF8FA3"),
+		projects: []color.Color{
+			c("#0284C7", "#7DE3F4"), c("#4F46E5", "#8B9DFF"), c("#0F766E", "#2DD4BF"), c("#7C3AED", "#B79CFF"),
+			c("#1D4ED8", "#4C8DFF"), c("#047857", "#6EE7B7"), c("#A21CAF", "#E0A8FF"), c("#475569", "#A9BCD8"),
+		},
 	}
 }
 

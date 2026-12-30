@@ -13,8 +13,18 @@ import (
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
 
+	"github.com/rjamador/cenote/internal/insight"
 	"github.com/rjamador/cenote/internal/store"
 	"github.com/rjamador/cenote/internal/text"
+)
+
+type view int
+
+const (
+	viewList view = iota
+	viewGraph
+	viewStats
+	viewReview
 )
 
 type focus int
@@ -53,14 +63,24 @@ type model struct {
 	changes           int64 // last store.ChangeCount
 	phase             int   // of the waves
 
+	view          view
+	data          analysis // for the views other than the list
+	graph         graph
+	pageScroll    int // of the overview
+	reviewed      int // selected finding
+	sessionTokens int // what Cenote costs an agent in every session
+
 	confirm int64 // memory waiting for a yes before it is deleted
 	status  string
 	failed  bool // status is an error
 }
 
-// Run shows the interface until the user quits.
-func Run(st *store.Store, messages *text.Messages) error {
-	_, err := tea.NewProgram(newModel(st, messages)).Run()
+// Run shows the interface until the user quits. sessionTokens is what the MCP
+// server costs an agent in every session.
+func Run(st *store.Store, messages *text.Messages, sessionTokens int) error {
+	m := newModel(st, messages)
+	m.sessionTokens = sessionTokens
+	_, err := tea.NewProgram(m).Run()
 	return err
 }
 
@@ -117,6 +137,59 @@ func (m *model) reload() {
 		m.fail(err)
 	}
 	m.pick(id)
+	m.refresh()
+}
+
+// refresh prepares the data of the current view.
+func (m *model) refresh() {
+	if m.view == viewList {
+		return
+	}
+	if err := m.analyze(); err != nil {
+		m.fail(err)
+		return
+	}
+	if m.view != viewGraph {
+		return
+	}
+	if m.selected >= mapLimit {
+		m.move(0)
+	}
+	around := m.graph.focus
+	m.graph = newGraph(m.items, m.data)
+	if m.graph.index(around) >= 0 {
+		m.graph.focus = around
+	}
+}
+
+func (m *model) show(v view) {
+	if m.empty() {
+		return
+	}
+	m.view, m.focus = v, onList
+	m.phase++
+	m.refresh()
+	m.arrange()
+}
+
+// open shows a memory in the reader, wherever it is.
+func (m *model) open(id int64) {
+	m.view, m.focus = viewList, onReader
+	m.input.Reset()
+	if r, err := m.st.Get(id); err != nil {
+		m.fail(err)
+		return
+	} else if r.ReplacedBy != 0 {
+		m.replaced = true
+	}
+	m.reload()
+	m.pick(id)
+	if r := m.item(); r == nil || r.ID != id { // older than the end of the list
+		if r, err := m.st.Get(id); err == nil {
+			m.items = append([]store.Result{{Memory: r}}, m.items...)
+			m.pick(id)
+		}
+	}
 }
 
 // pick selects a memory by ID, or the nearest row if it is not in the list.
@@ -281,8 +354,21 @@ func (m *model) key(key string) tea.Cmd {
 	switch key {
 	case "q":
 		return tea.Quit
+	case "1":
+		m.show(viewList)
+		return nil
+	case "2", "c":
+		m.show(viewGraph)
+		return nil
+	case "3":
+		m.show(viewStats)
+		return nil
+	case "4":
+		m.show(viewReview)
+		return nil
 	case "/":
-		m.focus = onSearch
+		m.view, m.focus = viewList, onSearch
+		m.arrange()
 		return m.input.Focus()
 	case "n":
 		return edit(0, m.msg.Template, true)
@@ -291,11 +377,27 @@ func (m *model) key(key string) tea.Cmd {
 		m.reload()
 		return nil
 	case "esc":
-		if m.focus == onReader {
+		switch {
+		case m.view == viewGraph && m.graph.focus != 0:
+			m.graph.focus = 0
+		case m.view != viewList:
+			m.show(viewList)
+		case m.focus == onReader:
 			m.focus = onList
-		} else {
+		default:
 			m.clearSearch()
 		}
+		return nil
+	}
+	switch m.view {
+	case viewGraph:
+		m.graphKey(key)
+		return nil
+	case viewStats:
+		m.statsKey(key)
+		return nil
+	case viewReview:
+		m.reviewKey(key)
 		return nil
 	}
 
@@ -392,6 +494,7 @@ func (m *model) edited(msg editedMsg) {
 		m.say("%s", m.msg.Unchanged)
 		return
 	}
+	m.view = viewList
 	d, id := parse(edited), msg.id
 	if strings.TrimSpace(d.Title) == "" || strings.TrimSpace(d.Content) == "" {
 		keep(m.msg.NoContent)
@@ -430,6 +533,17 @@ func (m *model) draw() string {
 		return ansi.Truncate(m.msg.TooSmall, m.width, "")
 	}
 	var panes string
+	switch m.view {
+	case viewGraph:
+		panes = m.drawGraph()
+	case viewStats:
+		panes = m.drawStats()
+	case viewReview:
+		panes = m.drawReview()
+	}
+	if panes != "" {
+		return strings.Join([]string{m.drawHeader(), m.th.waves(m.width, m.phase), panes, m.drawHelp()}, "\n")
+	}
 	switch {
 	case m.wide():
 		panes = lipgloss.JoinHorizontal(lipgloss.Top, m.drawList(), m.drawReader())
@@ -452,7 +566,31 @@ func (m *model) drawHeader() string {
 		right += fg(t.dim).Render(fmt.Sprintf(" · %d %s", m.outdated, m.msg.Replaced))
 	}
 	left := " " + t.gradient("◉ cenote", lipgloss.NewStyle().Bold(true), t.surface, t.mid)
-	return spread(left, right+" ", m.width)
+	if m.empty() {
+		return spread(left, right+" ", m.width)
+	}
+	tabs := func(names bool) string {
+		out := "  "
+		for i, name := range []string{m.msg.TabList, m.msg.TabGraph, m.msg.TabStats, m.msg.TabReview} {
+			switch {
+			case view(i) == m.view:
+				out += fg(t.surface).Background(t.selected).Bold(true).Render(fmt.Sprintf(" %d %s ", i+1, name))
+			case names:
+				out += fg(t.water).Render(fmt.Sprintf(" %d", i+1)) + fg(t.dim).Render(" "+name+" ")
+			default:
+				out += fg(t.water).Render(fmt.Sprintf(" %d ", i+1))
+			}
+		}
+		return out
+	}
+	// Leave out what matters least until it fits.
+	if full := left + tabs(true); ansi.StringWidth(full+right)+3 <= m.width {
+		return spread(full, right+" ", m.width)
+	}
+	if ansi.StringWidth(left+tabs(true)) <= m.width {
+		return fit(left+tabs(true), m.width)
+	}
+	return fit(left+tabs(false), m.width)
 }
 
 func (m *model) drawSearch() string {
@@ -565,7 +703,8 @@ func (m *model) read(r *store.Result, width int) []string {
 	if r.Author != "" {
 		meta = plain(r.Author) + " · " + when
 	}
-	out = append(out, fg(t.dim).Render(meta))
+	meta += " · " + fmt.Sprintf(m.msg.AboutTokens, short(insight.Tokens(r.Content)))
+	out = append(out, fg(t.dim).Render(ansi.Truncate(meta, max(width, 1), "…")))
 	if r.ReplacedBy != 0 {
 		out = append(out, fg(t.alert).Render("→ "+fmt.Sprintf(m.msg.ReplacedBy, r.ReplacedBy)))
 	}
@@ -633,6 +772,14 @@ func (m *model) drawHelp() string {
 	}
 	var help string
 	switch {
+	case m.view == viewGraph && m.graph.focus != 0:
+		help = m.keys("↑↓←→", s.Move, "space", s.Center, "enter", s.Read, "esc", s.WholeMap, "q", s.Quit)
+	case m.view == viewGraph:
+		help = m.keys("↑↓←→", s.Move, "space", s.Center, "enter", s.Read, "/", s.Search, "r", replaced, "q", s.Quit)
+	case m.view == viewStats:
+		help = m.keys("↑↓", s.Scroll, "1-4", s.Views, "q", s.Quit)
+	case m.view == viewReview:
+		help = m.keys("↑↓", s.Move, "enter", s.Read, "1-4", s.Views, "q", s.Quit)
 	case m.focus == onSearch:
 		help = m.keys("↑↓", s.Move, "enter", s.Done, "esc", s.Clear)
 	case m.focus == onReader:
@@ -640,7 +787,7 @@ func (m *model) drawHelp() string {
 	case len(m.items) == 0:
 		help = m.keys("n", s.New, "/", s.Search, "r", replaced, "q", s.Quit)
 	default:
-		help = m.keys("↑↓", s.Move, "enter", s.Read, "/", s.Search, "n", s.New, "e", s.Edit, "d", s.Delete, "y", s.Copy, "r", replaced, "q", s.Quit)
+		help = m.keys("↑↓", s.Move, "enter", s.Read, "/", s.Search, "c", s.Connect, "n", s.New, "e", s.Edit, "d", s.Delete, "y", s.Copy, "r", replaced, "q", s.Quit)
 	}
 	return fit(" "+help, m.width)
 }

@@ -34,6 +34,7 @@ func newTest(t *testing.T, titles ...string) *model {
 
 var special = map[string]tea.Key{
 	"enter": {Code: tea.KeyEnter}, "esc": {Code: tea.KeyEscape}, "up": {Code: tea.KeyUp}, "down": {Code: tea.KeyDown},
+	"left": {Code: tea.KeyLeft}, "right": {Code: tea.KeyRight}, "space": {Code: tea.KeySpace},
 }
 
 func press(m *model, keys ...string) {
@@ -68,7 +69,7 @@ func TestFramesFitTheWindow(t *testing.T) {
 			for _, width := range []int{1, minWidth, 57, wideFrom - 1, wideFrom, 131} {
 				for _, height := range []int{1, minHeight, 25, 26, 45} {
 					m.Update(tea.WindowSizeMsg{Width: width, Height: height})
-					for _, keys := range [][]string{nil, {"r"}, {"enter"}, {"G"}, {"esc", "d"}, {"esc", "/"}, {"o", "n"}, {"z", "z"}, {"esc"}} {
+					for _, keys := range [][]string{nil, {"r"}, {"enter"}, {"G"}, {"esc", "d"}, {"esc", "/"}, {"o", "n"}, {"z", "z"}, {"esc"}, {"2"}, {"right"}, {"space"}, {"r"}, {"esc", "3"}, {"G"}, {"4"}, {"down"}, {"enter"}, {"1", "esc"}} {
 						press(m, keys...)
 						if width < minWidth || height < minHeight {
 							continue
@@ -157,6 +158,78 @@ func draftFile(t *testing.T, s string) string {
 		t.Fatal(err)
 	}
 	return path
+}
+
+func TestGraph(t *testing.T) {
+	m := newTest(t)
+	for _, d := range []store.Draft{
+		{Title: "one", Content: "x", Tags: []string{"p", "a", "b"}},
+		{Title: "two", Content: "x", Tags: []string{"p", "a", "b"}},
+		{Title: "three", Content: "x", Tags: []string{"q"}, Related: []int64{1}},
+		{Title: "four", Content: "x", Tags: []string{"r"}},
+	} {
+		if _, _, err := m.st.Save(d, 0); err != nil {
+			t.Fatal(err)
+		}
+	}
+	m.reload()
+	m.pick(1)
+	press(m, "2")
+	if len(m.graph.edges) != 2 || !strings.Contains(screen(m), "↔ related") {
+		t.Fatalf("edges = %+v\n%s", m.graph.edges, screen(m))
+	}
+	// Every node can be reached with the arrows.
+	seen, pending := map[int]bool{0: true}, []int{0}
+	width, height := m.mapSize()
+	for len(pending) > 0 {
+		at := pending[0]
+		pending = pending[1:]
+		for _, d := range [][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
+			if to := m.graph.toward(at, d[0], d[1], width, height); !seen[to] {
+				seen[to], pending = true, append(pending, to)
+			}
+		}
+	}
+	if len(seen) != 4 {
+		t.Errorf("the arrows reach only %d nodes", len(seen))
+	}
+	press(m, "space")
+	if n := len(m.graph.place(width, height)); n != 3 {
+		t.Errorf("around #1 there are %d nodes, want 3", n)
+	}
+	press(m, "/", "#", "a", "enter", "2")
+	if len(m.graph.nodes) != 2 || len(m.graph.edges) != 1 || len(m.graph.projects) != 3 {
+		t.Errorf("a search changed what connects: %+v", m.graph)
+	}
+	press(m, "esc", "esc")
+	m.pick(1)
+	press(m, "2", "enter")
+	if m.view != viewList || m.focus != onReader || m.item().ID != 1 {
+		t.Error("enter must open the memory")
+	}
+}
+
+func TestOverviewAndReview(t *testing.T) {
+	m := newTest(t, "one", "two")
+	m.st.Log(store.Use{Client: "agent-x", Tool: "read", Memory: 1, Tokens: 1234})
+	m.st.Log(store.Use{Client: "agent-x", Tool: "search", Query: "lost thing"})
+	m.st.Save(store.Draft{Title: "bad", Content: "password: hunter2hunter2"}, 0)
+	m.reload()
+	press(m, "3")
+	page := ansi.Strip(strings.Join(m.page(120), "\n"))
+	for _, want := range []string{"≈1.2k", "agent-x", "lost thing", "#1 one"} {
+		if !strings.Contains(page, want) {
+			t.Errorf("the overview does not have %q:\n%s", want, page)
+		}
+	}
+	press(m, "4")
+	if s := screen(m); !strings.Contains(s, "Possible secret") || strings.Contains(s, "hunter2") {
+		t.Errorf("review:\n%s", s)
+	}
+	press(m, "enter")
+	if m.item().Title != "bad" || m.focus != onReader {
+		t.Error("enter must open the memory")
+	}
 }
 
 func TestEditor(t *testing.T) {
