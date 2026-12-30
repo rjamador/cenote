@@ -2,6 +2,8 @@ package insight
 
 import (
 	"fmt"
+	"maps"
+	"math/rand/v2"
 	"strings"
 	"testing"
 
@@ -68,6 +70,60 @@ func TestReview(t *testing.T) {
 		{ID: 2, Problem: Duplicate, Other: 1}, {ID: 4, Problem: Heavy, Tokens: 3750}, {ID: 5, Problem: Untagged}})
 	if got != want {
 		t.Errorf("review = %v\nwant     %v", got, want)
+	}
+}
+
+func TestEverySecretHasItsHint(t *testing.T) {
+	x := strings.Repeat("x1", 20)
+	for _, secret := range []string{
+		"AKIA" + strings.Repeat("Z", 16), "ghp_" + x, "gho_" + x, "ghu_" + x, "ghs_" + x, "ghr_" + x, "github_pat_" + x,
+		"sk-" + x, "xoxb-" + x, "AIza" + x[:35], "-----BEGIN RSA PRIVATE" + " KEY-----", "Password: hunter22", "passwd=hunter22", "CONTRASEÑA: hunter22",
+	} {
+		if !hasSecret(store.Memory{Content: "uses " + secret}) {
+			t.Errorf("%.12s… is not found", secret)
+		}
+	}
+}
+
+// The fast way must find the same pairs as comparing all of them.
+func TestDuplicatesMissesNothing(t *testing.T) {
+	random := rand.New(rand.NewPCG(1, 2))
+	var memories []store.Memory
+	for i := range 300 {
+		size := 1 + random.IntN(12)
+		var s strings.Builder
+		for range size {
+			fmt.Fprintf(&s, "w%d ", random.IntN(16))
+		}
+		memories = append(memories, memory(int64(i+1), s.String()))
+	}
+	set := func(m store.Memory) map[string]bool {
+		out := map[string]bool{}
+		for w := range strings.FieldsSeq(strings.ToLower(m.Title + " " + m.Content)) {
+			out[w] = true
+		}
+		return out
+	}
+	want := map[[2]int64]bool{}
+	for i, a := range memories {
+		for _, b := range memories[:i] {
+			x, y, common := set(a), set(b), 0
+			for w := range x {
+				if y[w] {
+					common++
+				}
+			}
+			if min(len(x), len(y)) >= 5 && float64(common) >= sameText*float64(len(x)+len(y)-common) {
+				want[[2]int64{a.ID, b.ID}] = true
+			}
+		}
+	}
+	got := map[[2]int64]bool{}
+	for _, f := range duplicates(memories) {
+		got[[2]int64{f.ID, f.Other}] = true
+	}
+	if len(want) < 20 || !maps.Equal(got, want) {
+		t.Errorf("found %d pairs, want %d", len(got), len(want))
 	}
 }
 

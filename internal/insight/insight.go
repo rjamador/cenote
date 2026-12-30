@@ -183,14 +183,24 @@ type Finding struct {
 }
 
 const (
-	heavyTokens   = 2000
-	sameText      = 0.6  // share of words in common of a duplicate
-	compareAtMost = 1000 // memories: comparing all pairs is slow
+	heavyTokens = 2000
+	sameText    = 0.6 // share of words in common of a duplicate
 )
 
 var secrets = regexp.MustCompile(`AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}` +
 	`|\bsk-[A-Za-z0-9_-]{20,}|xox[abprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35}|-----BEGIN [A-Z ]*PRIVATE KEY-----` +
 	`|(?i)\b(?:password|passwd|contraseña)\s*[:=]\s*["']?[^\s"'<$*]{6,}`)
+
+// What any secret has in lower case. Looking for it first is much faster than the
+// regular expression, and most memories have none.
+var secretHints = []string{"akia", "ghp_", "gho_", "ghu_", "ghs_", "ghr_", "github_pat_", "sk-", "xox", "aiza", "private key", "passw", "contraseña"}
+
+func hasSecret(m store.Memory) bool {
+	text := m.Title + "\n" + m.Content
+	lower := strings.ToLower(text)
+	return slices.ContainsFunc(secretHints, func(hint string) bool { return strings.Contains(lower, hint) }) &&
+		secrets.MatchString(text)
+}
 
 // Review lists the current memories that need attention, most urgent first.
 func Review(memories []store.Memory, links []store.Link) []Finding {
@@ -198,18 +208,14 @@ func Review(memories []store.Memory, links []store.Link) []Finding {
 	current := map[int64]bool{}
 	var texts []store.Memory
 	for _, m := range memories {
+		if hasSecret(m) {
+			out = append(out, Finding{ID: m.ID, Problem: Secret})
+		}
 		if m.ReplacedBy != 0 {
-			// Outdated, but a secret in it is still a secret.
-			if secrets.MatchString(m.Title + "\n" + m.Content) {
-				out = append(out, Finding{ID: m.ID, Problem: Secret})
-			}
-			continue
+			continue // outdated, but a secret in it was still a secret
 		}
 		current[m.ID] = true
 		texts = append(texts, m)
-		if secrets.MatchString(m.Title + "\n" + m.Content) {
-			out = append(out, Finding{ID: m.ID, Problem: Secret})
-		}
 		if n := Tokens(m.Content); n > heavyTokens {
 			out = append(out, Finding{ID: m.ID, Problem: Heavy, Tokens: n})
 		}
@@ -222,38 +228,74 @@ func Review(memories []store.Memory, links []store.Link) []Finding {
 			out = append(out, Finding{ID: l.Source, Problem: Conflict, Other: l.Target})
 		}
 	}
-	out = append(out, duplicates(texts[:min(len(texts), compareAtMost)])...)
+	out = append(out, duplicates(texts)...)
 	slices.SortStableFunc(out, func(a, b Finding) int {
 		return cmp.Or(cmp.Compare(a.Problem, b.Problem), cmp.Compare(b.Tokens, a.Tokens))
 	})
 	return out
 }
 
+// duplicates finds the pairs of memories that say almost the same. Comparing all
+// of them would be slow, so it looks only at pairs that share an uncommon word.
+// Nothing is missed: if two sets have most words in common, they also have one
+// among the least common words of each.
 func duplicates(memories []store.Memory) []Finding {
 	// Every word becomes a number, so that sorted lists can be compared fast.
 	numbers := map[string]int32{}
+	var times []int32 // memories that have each word
 	words := make([][]int32, len(memories))
 	for i, m := range memories {
-		for _, w := range strings.FieldsFunc(strings.ToLower(m.Title+" "+m.Content), func(r rune) bool {
+		for w := range strings.FieldsFuncSeq(strings.ToLower(m.Title+" "+m.Content), func(r rune) bool {
 			return !unicode.IsLetter(r) && !unicode.IsNumber(r)
 		}) {
 			n, ok := numbers[w]
 			if !ok {
 				n = int32(len(numbers))
 				numbers[w] = n
+				times = append(times, 0)
 			}
 			words[i] = append(words[i], n)
 		}
 		slices.Sort(words[i])
 		words[i] = slices.Compact(words[i])
+		for _, n := range words[i] {
+			times[n]++
+		}
 	}
+	// Number the words again, from the least common to the most.
+	order := make([]int32, len(times))
+	for n := range order {
+		order[n] = int32(n)
+	}
+	slices.SortFunc(order, func(a, b int32) int { return cmp.Or(cmp.Compare(times[a], times[b]), cmp.Compare(a, b)) })
+	rank := make([]int32, len(times))
+	for r, n := range order {
+		rank[n] = int32(r)
+	}
+	for _, list := range words {
+		for k, n := range list {
+			list[k] = rank[n]
+		}
+		slices.Sort(list)
+	}
+
 	var out []Finding
-	for i, a := range memories {
-		for j := i + 1; j < len(memories); j++ {
-			if sameWords(words[i], words[j]) {
-				b := memories[j]
-				out = append(out, Finding{ID: max(a.ID, b.ID), Problem: Duplicate, Other: min(a.ID, b.ID)})
+	having := make([][]int32, len(times)) // earlier memories, by each of their uncommon words
+	compared := make([]int, len(memories))
+	for i, list := range words {
+		uncommon := list[:len(list)-int(math.Ceil(sameText*float64(len(list))))+min(len(list), 1)]
+		for _, w := range uncommon {
+			for _, j := range having[w] {
+				if compared[j] == i+1 {
+					continue
+				}
+				compared[j] = i + 1
+				if sameWords(words[j], list) {
+					a, b := memories[i].ID, memories[j].ID
+					out = append(out, Finding{ID: max(a, b), Problem: Duplicate, Other: min(a, b)})
+				}
 			}
+			having[w] = append(having[w], int32(i))
 		}
 	}
 	return out
