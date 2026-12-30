@@ -13,7 +13,8 @@ project follows [Semantic Versioning](https://semver.org/).
   memories that need attention.
 - `cenote setup`: a menu to connect the AI clients found on the computer.
 - `cenote mcp`: MCP server with the tools `search`, `read` and `save`.
-- `cenote search`: search from the command line.
+- `cenote search` and `cenote read`: find and read memories from the command line.
+- `cenote help`: every command.
 - Messages in English and Spanish, chosen by the system or with `CENOTE_LANG`.
 
 [Unreleased]: https://github.com/rjamador/cenote/commits/main

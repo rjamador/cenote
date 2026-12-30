@@ -22,7 +22,7 @@ go test -race ./...
 | `internal/mcpserver` | The three MCP tools and the instructions for agents |
 | `internal/insight` | What is found out about memories: connections, tokens, problems |
 | `internal/setup` | Connecting AI clients by editing their settings |
-| `internal/tui` | Terminal interface: state (`tui.go`), map (`graph.go`, `canvas.go`), overview and review (`stats.go`), setup menu (`setup.go`), drawing (`render.go`, `theme.go`), editor (`editor.go`) |
+| `internal/tui` | Terminal interface: state (`tui.go`), map (`graph.go`, `canvas.go`), overview and review (`stats.go`), setup menu (`setup.go`), output of the commands (`print.go`), drawing (`render.go`, `theme.go`), editor (`editor.go`) |
 | `internal/text` | Messages for people, in English and Spanish |
 
 The reasons behind the design are in [docs/design.md](docs/design.md).

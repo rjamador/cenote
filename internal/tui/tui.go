@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"image/color"
 	"os"
+	"regexp"
 	"strings"
 	"time"
 
@@ -687,26 +688,29 @@ func (m *model) drawEmpty(width, height int) []string {
 
 // read prepares a memory for the reader.
 func (m *model) read(r *store.Result, width int) []string {
-	t := m.th
-	marks := highlighter(store.ParseQuery(m.input.Value()).Text)
+	return m.th.memory(&r.Memory, m.msg, m.now(), highlighter(store.ParseQuery(m.input.Value()).Text), width)
+}
+
+// memory draws a whole memory: title, details and text.
+func (t theme) memory(r *store.Memory, msg *text.Messages, now time.Time, marks *regexp.Regexp, width int) []string {
 	var out []string
 	for _, l := range strings.Split(ansi.Wrap(plain(r.Title), max(width, 1), ""), "\n") {
 		out = append(out, t.paint(l, fg(t.surface).Bold(true), marks))
 	}
-	when := age(m.now().Sub(r.Updated))
+	when := age(now.Sub(r.Updated))
 	if when == "" {
-		when = m.msg.Now
+		when = msg.Now
 	} else {
-		when = fmt.Sprintf(m.msg.Updated, when)
+		when = fmt.Sprintf(msg.Updated, when)
 	}
 	meta := when
 	if r.Author != "" {
 		meta = plain(r.Author) + " · " + when
 	}
-	meta += " · " + fmt.Sprintf(m.msg.AboutTokens, short(insight.Tokens(r.Content)))
+	meta += " · " + fmt.Sprintf(msg.AboutTokens, short(insight.Tokens(r.Content)))
 	out = append(out, fg(t.dim).Render(ansi.Truncate(meta, max(width, 1), "…")))
 	if r.ReplacedBy != 0 {
-		out = append(out, fg(t.alert).Render("→ "+fmt.Sprintf(m.msg.ReplacedBy, r.ReplacedBy)))
+		out = append(out, fg(t.alert).Render("→ "+fmt.Sprintf(msg.ReplacedBy, r.ReplacedBy)))
 	}
 	if len(r.Tags) > 0 {
 		chip := lipgloss.NewStyle().Foreground(t.surface).Background(t.selected)

@@ -7,14 +7,16 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"os"
 	"os/signal"
 	"path/filepath"
 	"runtime/debug"
+	"slices"
+	"strconv"
 	"strings"
 	"syscall"
 
-	"github.com/charmbracelet/x/ansi"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"github.com/rjamador/cenote/internal/mcpserver"
@@ -27,8 +29,9 @@ import (
 var version string
 
 func main() {
-	if err := run(os.Args[1:], os.Stdout, text.For(text.Locale())); err != nil {
-		fmt.Fprintln(os.Stderr, "cenote:", err)
+	messages := text.For(text.Locale())
+	if err := run(os.Args[1:], os.Stdout, messages); err != nil {
+		tui.NewPrinter(os.Stderr, messages).Error(err)
 		os.Exit(1)
 	}
 }
@@ -38,19 +41,27 @@ func run(args []string, stdout io.Writer, messages *text.Messages) error {
 	if len(args) > 0 {
 		command, args = args[0], args[1:]
 	}
-	switch {
-	case command == "help" || command == "-h" || command == "--help":
-		fmt.Fprint(stdout, messages.Usage)
+	if command == "help" || isHelp(command) || slices.ContainsFunc(args, isHelp) {
+		tui.NewPrinter(stdout, messages).Help()
 		return nil
-	case command == "version" || command == "--version":
+	}
+	switch command {
+	case "version", "--version":
 		fmt.Fprintln(stdout, "cenote", buildVersion())
 		return nil
-	case command == "setup":
+	case "setup":
 		return connect(args, stdout, messages)
-	case (command == "" || command == "mcp") && len(args) == 0,
-		command == "search" && len(args) > 0:
+	case "", "search":
+	case "mcp":
+		if len(args) > 0 {
+			return fmt.Errorf(messages.BadOption, args[0])
+		}
+	case "read":
+		if len(args) != 1 {
+			return errors.New(messages.NeedsID)
+		}
 	default:
-		return errors.New("\n" + messages.Usage)
+		return fmt.Errorf(messages.BadCommand, command)
 	}
 
 	path, err := databasePath()
@@ -73,7 +84,9 @@ func run(args []string, stdout io.Writer, messages *text.Messages) error {
 		}
 		return err
 	case "search":
-		return search(st, strings.Join(args, " "), stdout, messages)
+		return search(st, args, stdout, messages)
+	case "read":
+		return read(st, args[0], stdout, messages)
 	}
 	tokens, err := mcpserver.SessionTokens(st)
 	if err != nil {
@@ -93,30 +106,58 @@ func databasePath() (string, error) {
 	return filepath.Join(home, ".cenote", "memory.db"), nil
 }
 
-func search(st *store.Store, words string, stdout io.Writer, messages *text.Messages) error {
-	results, err := st.Search(store.ParseQuery(words))
+func isHelp(arg string) bool { return arg == "-h" || arg == "--help" }
+
+// search shows a few memories, which are what a person can read at a glance.
+// Without words, they are the most recent ones.
+func search(st *store.Store, args []string, stdout io.Writer, messages *text.Messages) error {
+	limit := 10
+	var words []string
+	for _, arg := range args {
+		switch {
+		case arg == "--all":
+			limit = math.MaxInt32
+		case strings.HasPrefix(arg, "--"):
+			return fmt.Errorf(messages.BadOption, arg)
+		default:
+			words = append(words, arg)
+		}
+	}
+	text := strings.Join(words, " ")
+	query := store.ParseQuery(text)
+	query.Limit = math.MaxInt32 // to say how many there are
+	results, err := st.Search(query)
 	if err != nil {
 		return err
 	}
-	if len(results) == 0 {
-		fmt.Fprintln(stdout, messages.NoResults)
-	}
-	for _, r := range results {
-		fmt.Fprintf(stdout, "#%d  %s\n    %s\n", r.ID, oneLine(r.Title), oneLine(r.Snippet))
-	}
+	tui.NewPrinter(stdout, messages).Results(results, text, limit)
 	return nil
 }
 
-// oneLine removes line breaks, and also escape sequences that could control the
-// terminal.
-func oneLine(s string) string {
-	s = strings.Join(strings.Fields(ansi.Strip(s)), " ")
-	return strings.Map(func(r rune) rune {
-		if r < ' ' || r >= 0x7f && r < 0xa0 {
-			return -1
+func read(st *store.Store, arg string, stdout io.Writer, messages *text.Messages) error {
+	id, err := strconv.ParseInt(strings.TrimPrefix(arg, "#"), 10, 64)
+	if err != nil {
+		return fmt.Errorf(messages.BadID, arg)
+	}
+	m, err := st.Get(id)
+	if errors.Is(err, store.ErrNotFound) {
+		return fmt.Errorf(messages.NoMemory, id)
+	}
+	if err != nil {
+		return err
+	}
+	ids, err := st.Related(id)
+	if err != nil {
+		return err
+	}
+	var related []store.Memory
+	for _, other := range ids {
+		if r, err := st.Get(other); err == nil {
+			related = append(related, r)
 		}
-		return r
-	}, s)
+	}
+	tui.NewPrinter(stdout, messages).Memory(&m, related)
+	return nil
 }
 
 func buildVersion() string {

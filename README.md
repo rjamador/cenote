@@ -75,7 +75,9 @@ Any other client that runs MCP servers over stdio can use the command
 
 ```sh
 cenote                  # browse, search and edit
-cenote search <words>   # print the memories that match
+cenote search <words>   # find the ones that match (ten; --all for the rest)
+cenote read <id>        # read one
+cenote help             # everything else
 ```
 
 <p align="center">

@@ -24,12 +24,22 @@ func TestCommands(t *testing.T) {
 		args, want string
 		fails      bool
 	}{
-		{"help", "Usage:", false},
+		{"help", "cenote search <words>", false},
 		{"version", "cenote ", false},
 		{"search nowhere", "Nothing found.\n", false},
-		{"search lines", "#1  Red\n    two lines\n", false},
-		{"search", "Usage:", true},
-		{"wat", "Usage:", true},
+		{"search lines", " #1  Red\n", false},
+		{"search lines", "two lines\n", false},
+		{"search", "Recent  1 of 1", false},
+		{"search --wat", `unknown option "--wat"`, true},
+		{"read 1", "Red\n\ntwo\nlines\n", false},
+		{"read #1", "Red\n", false},
+		{"read 9", "no memory #9", true},
+		{"read x", "not the number", true},
+		{"read", "say which one", true},
+		{"--help", "cenote read <id>", false},
+		{"setup --help", "cenote read <id>", false},
+		{"wat", `unknown command "wat"`, true},
+		{"mcp x", "unknown option", true},
 	} {
 		var out strings.Builder
 		err := run(strings.Fields(tt.args), &out, text.For("en"))

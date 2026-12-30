@@ -30,14 +30,15 @@ func connect(args []string, stdout io.Writer, messages *text.Messages) error {
 		case arg == "--list":
 			list = true
 		case strings.HasPrefix(arg, "-"):
-			return errors.New("\n" + messages.Usage)
+			return fmt.Errorf(messages.BadOption, arg)
 		default:
 			ids = append(ids, arg)
 		}
 	}
 	if list && (remove || len(ids) > 0) || remove && len(ids) == 0 {
-		return errors.New("\n" + messages.Usage)
+		return errors.New(messages.SetupHow)
 	}
+	out := tui.NewPrinter(stdout, messages)
 	server, err := thisProgram()
 	if err != nil {
 		return err
@@ -72,30 +73,24 @@ func connect(args []string, stdout io.Writer, messages *text.Messages) error {
 		}
 	}
 	if len(choices) == 0 {
-		fmt.Fprintln(stdout, messages.SetupNone)
+		out.Note(messages.SetupNone)
 		return nil
 	}
 
 	if len(ids) == 0 {
 		if list || !isTerminal(os.Stdin) || !isTerminal(stdout) {
-			for _, c := range choices {
-				note := map[setup.State]string{setup.Connected: messages.SetupConnected, setup.Outdated: messages.SetupOutdated}[c.State]
-				if c.Err != nil {
-					note = c.Err.Error()
-				}
-				fmt.Fprintln(stdout, strings.TrimRight(fmt.Sprintf("%-15s %-15s %s", c.ID, c.Name, note), " "))
-			}
+			out.Clients(choices)
 			return nil
 		}
 		if ok, err := tui.Choose(choices, missing, messages); err != nil || !ok {
 			return err
 		}
 	}
-	return apply(choices, server, stdout, messages)
+	return apply(choices, server, out, messages)
 }
 
 // apply makes the changes, and goes on if one fails.
-func apply(choices []tui.Choice, server setup.Server, stdout io.Writer, messages *text.Messages) error {
+func apply(choices []tui.Choice, server setup.Server, out *tui.Printer, messages *text.Messages) error {
 	var failed error
 	changed, connected := false, false
 	for _, c := range choices {
@@ -116,13 +111,13 @@ func apply(choices []tui.Choice, server setup.Server, stdout io.Writer, messages
 			continue
 		}
 		changed, connected = true, connected || c.On
-		fmt.Fprintf(stdout, done, c.Name, c.Path)
+		out.Done(fmt.Sprintf(done, c.Name), tui.ShortPath(c.Path))
 	}
 	if connected {
-		fmt.Fprintln(stdout, messages.SetupRestart)
+		out.Note(messages.SetupRestart)
 	}
 	if !changed && failed == nil {
-		fmt.Fprintln(stdout, messages.SetupNothing)
+		out.Note(messages.SetupNothing)
 	}
 	return failed
 }

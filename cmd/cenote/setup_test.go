@@ -41,16 +41,17 @@ func TestSetup(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	do("", "cursor          Cursor\n", false) // no terminal: it only shows the list
+	do("", "○ cursor          Cursor\n", false) // no terminal: it only shows the list
 	do("cursor", "Connected Cursor", false)
 	do("cursor", "Nothing to change.", false)
-	do("--list", "connected", false)
+	do("--list", "● cursor          Cursor          connected", false)
 	if _, err := os.Stat(codex); err == nil {
 		t.Error("a client that nobody chose was connected")
 	}
 	do("--remove cursor", "Disconnected Cursor", false)
 	do("wat", "unknown client", true)
-	do("--remove", "Usage:", true)
+	do("--remove", "say which clients", true)
+	do("--wat", "unknown option", true)
 	if err := os.WriteFile(cursor, []byte("{oops"), 0o600); err != nil {
 		t.Fatal(err)
 	}

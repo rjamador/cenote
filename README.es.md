@@ -77,7 +77,9 @@ trae un texto para tu `AGENTS.md` o `CLAUDE.md`, por si necesitan un recordatori
 
 ```sh
 cenote                     # explorar, buscar y editar
-cenote search <palabras>   # mostrar las memorias que coinciden
+cenote search <palabras>   # encontrar las que coinciden (diez; --all para el resto)
+cenote read <número>       # leer una
+cenote help                # todo lo demás
 ```
 
 <p align="center">

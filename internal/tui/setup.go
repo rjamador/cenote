@@ -172,12 +172,12 @@ func (m *chooser) row(c Choice, selected bool, width int) []string {
 	}
 	return []string{
 		ansi.Truncate(bar+box+"  "+title.Render(c.Name)+note, width, "…"),
-		ansi.Truncate(bar+"   "+fg(t.dim).Render(shortPath(c.Path)), width, "…"),
+		ansi.Truncate(bar+"   "+fg(t.dim).Render(ShortPath(c.Path)), width, "…"),
 	}
 }
 
-// shortPath writes the home folder as ~.
-func shortPath(path string) string {
+// ShortPath writes the home folder as ~.
+func ShortPath(path string) string {
 	if home, err := os.UserHomeDir(); err == nil {
 		if rest, ok := strings.CutPrefix(path, home+string(filepath.Separator)); ok {
 			return "~" + string(filepath.Separator) + rest

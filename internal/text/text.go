@@ -11,6 +11,11 @@ import (
 type Messages struct {
 	Usage                      string
 	NoResults                  string
+	Found                      string // shown, total
+	ReadOne, SeeAll            string // nothing; how many
+	NoMemory, BadID            string // ID; what was typed
+	BadCommand, BadOption      string // what was typed
+	NeedsID                    string
 	Memories, Memory, Replaced string
 
 	SearchHint, List, Results     string
@@ -52,31 +57,39 @@ type Messages struct {
 	SetupWillConnect, SetupWillUpdate, SetupWillRemove string
 	SetupDone, SetupRemoved                            string // name, path
 	SetupUnknown                                       string // ID, valid IDs
-	SetupRestart, SetupNothing, SetupNone              string
+	SetupHow, SetupRestart, SetupNothing, SetupNone    string
 }
 
 var english = Messages{
-	Usage: `cenote: one local memory for all your AI agents
+	Usage: `one local memory for all your AI agents
 
-Usage:
-  cenote                   browse, search and edit your memories
-  cenote setup             choose which AI clients use your memories
-  cenote search <words>    print the memories that match ("#tag" filters)
-  cenote mcp               run the MCP server, for agents (stdio)
-  cenote version           show the version
+Memories:
+  cenote                    browse, search and edit them
+  cenote search <words>     find the ones that match; "#tag" filters
+  cenote read <id>          read one
 
-Setup without the menu:
-  cenote setup --list                  show the clients found here
-  cenote setup claude-code codex       connect these
-  cenote setup --remove codex          disconnect it
+Agents:
+  cenote setup              choose which AI clients use your memories
+  cenote setup --list       show the clients found here
+  cenote setup <client>     connect one without the menu; --remove disconnects it
+  cenote mcp                run the MCP server; clients do this on their own
+
+Other:
+  cenote version            show the version
+  cenote help               show this help
 
 Environment:
-  CENOTE_DB      database file (default: ~/.cenote/memory.db)
-  CENOTE_LANG    en or es (default: the language of the system)
-  VISUAL, EDITOR the editor for writing memories
+  CENOTE_DB                 database file; by default ~/.cenote/memory.db
+  CENOTE_LANG               en or es; by default, the language of the system
+  VISUAL, EDITOR            the editor for writing memories
 `,
 	NoResults: "Nothing found.",
-	Memories:  "memories", Memory: "memory", Replaced: "replaced",
+	Found:     "%d of %d",
+	ReadOne:   "read one", SeeAll: "%d more",
+	NoMemory: "there is no memory #%d", BadID: "%q is not the number of a memory",
+	BadCommand: "unknown command %q. See: cenote help", BadOption: "unknown option %q. See: cenote help",
+	NeedsID:  "say which one: cenote read 12",
+	Memories: "memories", Memory: "memory", Replaced: "replaced",
 	SearchHint: "Search… or #tag",
 	List:       "Recent", Results: "Results",
 	ReplacedBy: "replaced by #%d", Updated: "%s ago",
@@ -116,34 +129,43 @@ Environment:
 	SetupToggle:  "choose", SetupAll: "all", SetupApply: "apply", SetupCancel: "cancel",
 	SetupConnected: "connected", SetupOutdated: "connected with another command",
 	SetupWillConnect: "will be connected", SetupWillUpdate: "will be updated", SetupWillRemove: "will be disconnected",
-	SetupDone: "Connected %s (%s)\n", SetupRemoved: "Disconnected %s (%s)\n",
+	SetupDone: "Connected %s", SetupRemoved: "Disconnected %s",
 	SetupUnknown: "unknown client %q. Use one of: %s",
+	SetupHow:     "say which clients: cenote setup --remove codex",
 	SetupRestart: "Restart them to start using your memories.", SetupNothing: "Nothing to change.",
 	SetupNone: "No known AI client was found here. You can still name one: see \"cenote help\".",
 }
 
 var spanish = Messages{
-	Usage: `cenote: una memoria local para todos tus agentes de IA
+	Usage: `una memoria local para todos tus agentes de IA
 
-Uso:
-  cenote                      explorar, buscar y editar tus memorias
+Memorias:
+  cenote                      explorarlas, buscar y editar
+  cenote search <palabras>    encontrar las que coinciden; "#etiqueta" filtra
+  cenote read <número>        leer una
+
+Agentes:
   cenote setup                elegir qué clientes de IA usan tus memorias
-  cenote search <palabras>    mostrar las memorias que coinciden ("#etiqueta" filtra)
-  cenote mcp                  iniciar el servidor MCP, para agentes (stdio)
+  cenote setup --list         mostrar los clientes encontrados aquí
+  cenote setup <cliente>      conectar uno sin el menú; --remove lo desconecta
+  cenote mcp                  iniciar el servidor MCP; los clientes lo hacen solos
+
+Otros:
   cenote version              mostrar la versión
+  cenote help                 mostrar esta ayuda
 
-Configurar sin el menú:
-  cenote setup --list                  mostrar los clientes encontrados aquí
-  cenote setup claude-code codex       conectar estos
-  cenote setup --remove codex          desconectarlo
-
-Variables de entorno:
-  CENOTE_DB      archivo de la base de datos (por defecto: ~/.cenote/memory.db)
-  CENOTE_LANG    en o es (por defecto: el idioma del sistema)
-  VISUAL, EDITOR el editor para escribir memorias
+Entorno:
+  CENOTE_DB                   archivo de la base de datos; por defecto ~/.cenote/memory.db
+  CENOTE_LANG                 en o es; por defecto, el idioma del sistema
+  VISUAL, EDITOR              el editor para escribir memorias
 `,
 	NoResults: "No se encontró nada.",
-	Memories:  "memorias", Memory: "memoria", Replaced: "reemplazadas",
+	Found:     "%d de %d",
+	ReadOne:   "leer una", SeeAll: "%d más",
+	NoMemory: "no hay ninguna memoria #%d", BadID: "%q no es el número de una memoria",
+	BadCommand: "no existe el comando %q. Mira: cenote help", BadOption: "no existe la opción %q. Mira: cenote help",
+	NeedsID:  "falta cuál: cenote read 12",
+	Memories: "memorias", Memory: "memoria", Replaced: "reemplazadas",
 	SearchHint: "Busca… o #etiqueta",
 	List:       "Recientes", Results: "Resultados",
 	ReplacedBy: "reemplazada por #%d", Updated: "hace %s",
@@ -183,8 +205,9 @@ Variables de entorno:
 	SetupToggle:  "elegir", SetupAll: "todos", SetupApply: "aplicar", SetupCancel: "cancelar",
 	SetupConnected: "conectado", SetupOutdated: "conectado con otro comando",
 	SetupWillConnect: "se conectará", SetupWillUpdate: "se actualizará", SetupWillRemove: "se desconectará",
-	SetupDone: "Conectado %s (%s)\n", SetupRemoved: "Desconectado %s (%s)\n",
+	SetupDone: "Conectado %s", SetupRemoved: "Desconectado %s",
 	SetupUnknown: "cliente desconocido %q. Usa uno de estos: %s",
+	SetupHow:     "falta qué clientes: cenote setup --remove codex",
 	SetupRestart: "Reinícialos para que empiecen a usar tus memorias.", SetupNothing: "Nada que cambiar.",
 	SetupNone: "No se encontró ningún cliente de IA conocido. Aun así puedes nombrar uno: mira \"cenote help\".",
 }
