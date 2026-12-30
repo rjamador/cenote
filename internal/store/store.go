@@ -131,6 +131,9 @@ CREATE TABLE uses (
 );
 CREATE INDEX uses_at ON uses(at);
 CREATE INDEX uses_memory ON uses(memory);
+`, `
+-- The project of a memory is its first tag: see firstTag.
+CREATE INDEX memories_project ON memories(substr(tags, 1, instr(tags || ',', ',') - 1));
 `}
 
 // Open opens the database at path and creates it if it does not exist.

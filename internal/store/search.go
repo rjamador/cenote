@@ -39,9 +39,17 @@ type Result struct {
 // firstTag is the first tag of a memory, which by convention is its project.
 const firstTag = "substr(m.tags, 1, instr(m.tags || ',', ',') - 1)"
 
+// projects lists every project. SQLite would read the whole index for a SELECT
+// DISTINCT: this jumps from each project to the next one.
+const projects = `WITH RECURSIVE p(name) AS (
+	SELECT min(` + firstTag + `) FROM memories m
+	UNION ALL
+	SELECT (SELECT min(` + firstTag + `) FROM memories m WHERE ` + firstTag + ` > p.name) FROM p WHERE p.name IS NOT NULL
+) SELECT name FROM p WHERE name <> ''`
+
 // projectsIn returns the projects that a text names.
 func (s *Store) projectsIn(text string) ([]any, error) {
-	rows, err := s.db.Query("SELECT DISTINCT " + firstTag + " FROM memories m WHERE m.tags <> ''")
+	rows, err := s.db.Query(projects)
 	if err != nil {
 		return nil, err
 	}
@@ -89,13 +97,13 @@ func (s *Store) Search(q Query) ([]Result, error) {
 		where, args = append(where, "instr(',' || m.tags || ',', ?) > 0"), append(args, ","+tags[0]+",")
 	}
 	if match != "" {
-		projects, err := s.projectsIn(q.Text)
+		named, err := s.projectsIn(q.Text)
 		if err != nil {
 			return nil, err
 		}
-		if len(projects) > 0 {
-			order = firstTag + " IN (?" + strings.Repeat(", ?", len(projects)-1) + ") DESC, " + order
-			args = append(args, projects...)
+		if len(named) > 0 {
+			order = firstTag + " IN (?" + strings.Repeat(", ?", len(named)-1) + ") DESC, " + order
+			args = append(args, named...)
 		}
 	}
 	query := "SELECT " + columns + ", " + snippet + " FROM " + from
