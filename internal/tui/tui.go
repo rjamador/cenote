@@ -534,7 +534,7 @@ func (m *model) drawEmpty(width, height int) []string {
 	hint := strings.Split(ansi.Wrap(m.msg.EmptyHint, max(width-4, 1), ""), "\n")
 	if size := 7; height >= len(hint)+size+4 {
 		for i, c := range t.depth(size) {
-			lines = append(lines, fg(c).Render(strings.Repeat("█", max(min(width-4, 26)-i*3, 2))))
+			lines = append(lines, fg(c).Render(strings.Repeat("█", max(min(width-4, 28)-i*4, 2))))
 		}
 		lines = append(lines, "")
 	}

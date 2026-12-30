@@ -21,7 +21,7 @@ func newTheme(dark bool) theme {
 		surface:  c("#0369A1", "#7DE3F4"),
 		water:    c("#0284C7", "#38BDF8"),
 		mid:      c("#2563EB", "#3B82F6"),
-		deep:     c("#9DB8E8", "#1E3A8A"),
+		deep:     c("#9DB8E8", "#3558B8"),
 		selected: c("#DCEBFF", "#12305C"),
 		text:     c("#14233D", "#DCE9FA"),
 		dim:      c("#5B6F91", "#7C93B8"),
