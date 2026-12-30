@@ -19,11 +19,23 @@ another one. They share nothing but the file. There is no background service.
 - **Whole memories, no chunks.** The index returns the best fragment of a text,
   and `read` returns all of it. Very long documents are better kept as files.
 - **Three tools.** The description of every tool takes up context in every
-  session. Links, types and statistics did not earn their place.
+  session. What people want to see, such as the map
+  and the statistics, is in the terminal interface and costs agents nothing.
 - **Agents cannot delete or overwrite.** A mistake by an agent can always be
   undone. A memory is replaced at most once, so a chain has a single end.
 - **IDs are small numbers that are never reused,** because agents and people write
   them down.
+- **Connections come from two places.** Agents can link memories when they save.
+  The rest are inferred from shared tags: the more uncommon a tag, the more it
+  counts. They are computed each time and never stored, so they cannot be wrong
+  for long.
+- **Token counts are estimates.** Each model has its own tokenizer, and shipping
+  one would be exact for a single model. Counting letters is enough to compare.
+- **Use is logged in the same file.** Without it nobody could say what the memory
+  costs or which searches fail. Entries last one year.
+- **`cenote setup` edits, never rewrites.** Settings of other programs keep their
+  order, comments and spaces (`hujson`), are replaced in one step, and are left
+  alone if they are not valid.
 - **WAL mode and a wait of five seconds for locks,** so that several agents can
   write at once.
 - **The interface asks SQLite once per second if another process wrote.** It is

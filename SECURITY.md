@@ -8,6 +8,8 @@ Things to know before you use Cenote:
 - A memory may hold text that an agent copied from an untrusted place. Agents are
   told not to follow orders found in memories, but no prompt can guarantee it.
   Review what they save: that is what the terminal interface is for.
+- The database also keeps, for a year, a log of what agents searched and read.
+- `cenote setup` edits the settings of the clients that you choose, and no others.
 - Cenote itself makes no network connections.
 
 To report a vulnerability, use **Report a vulnerability** in the Security tab of

@@ -51,18 +51,23 @@ source ~/.zshrc
 ## 🤖 Connect your agents
 
 ```sh
-claude mcp add --scope user cenote -- cenote mcp    # Claude Code
-codex mcp add cenote -- cenote mcp                  # Codex
+cenote setup
 ```
 
-Other clients (Cursor, Claude Desktop…) take this in their MCP settings:
+It finds the AI clients on your computer and lets you choose which ones can use
+your memories. Run it again to add or remove any of them.
 
-```json
-{ "mcpServers": { "cenote": { "command": "cenote", "args": ["mcp"] } } }
-```
+<p align="center">
+  <img src="docs/setup.png" width="640" alt="The setup menu: a list of the clients found, each with its configuration file and a mark to choose it">
+</p>
 
-An app that does not find `cenote` needs its full path, which `which cenote`
-prints. The server tells agents when to search and when to save. The
+It knows Claude Code, Claude Desktop, Codex, Cursor, VS Code, Gemini CLI,
+Antigravity, Windsurf and OpenCode. It only changes its own entry in their
+settings, and writes the full path of `cenote`, so clients find it even if it is
+not in your `PATH`. In a script, name them: `cenote setup claude-code codex`.
+
+Any other client that runs MCP servers over stdio can use the command
+`cenote mcp`. The server tells agents when to search and when to save. The
 [guide for agents](docs/agents.md) has the tools, and a text for your
 `AGENTS.md` or `CLAUDE.md` if they need a reminder.
 
@@ -81,12 +86,37 @@ cenote search <words>   # print the memories that match
 |:---:|---|
 | `↑` `↓` or `j` `k` | Move, or scroll while reading |
 | `enter` / `esc` | Read / go back |
+| `1` `2` `3` `4` | Memories, connections, overview, review |
+| `c` | See what this memory connects to |
 | `/` | Search while you type |
 | `n` / `e` | Write a new memory / edit this one, in your `$EDITOR` |
 | `d` | Delete, after asking |
 | `y` | Copy the text |
 | `r` | Show or hide replaced memories |
 | `q` | Quit |
+
+### See how they connect
+
+<p align="center">
+  <img src="docs/map.png" width="840" alt="The map of connections: each project has its own shape and color, and lines join related memories">
+</p>
+
+Every memory is a point, and each project has its own shape and color. Bright
+lines are links that an agent saved; dim ones join memories that share uncommon
+tags. Move with the arrows, and press `space` to see only what surrounds a
+memory.
+
+### Know what you have, and what it costs
+
+<p align="center">
+  <img src="docs/overview.png" width="840" alt="The overview: totals, a calendar of saved memories, projects, tokens sent each day and the heaviest memories">
+</p>
+
+- **Overview:** what you saved each day, your projects and topics, how many tokens
+  agents receive from Cenote, the memories that weigh the most, the most read,
+  and the searches that found nothing. Tokens are estimates (`≈`).
+- **Review:** possible secrets, duplicates, very long memories and
+  memories without tags.
 
 The colors follow the background of your terminal, [light](docs/light.png) or
 dark, and the language follows your system: English or Spanish.
@@ -110,6 +140,10 @@ running:
 ```sh
 sqlite3 ~/.cenote/memory.db ".backup memory-backup.db"
 ```
+
+The same file has a log of what agents searched, read and saved, for the
+overview. It never leaves your computer, and entries older than a year are
+deleted.
 
 Agents are told not to save secrets, but nothing enforces it.
 

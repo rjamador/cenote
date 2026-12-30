@@ -9,13 +9,15 @@ nothing else.
 | Tool | Input | Output |
 |---|---|---|
 | `search` | `query`, `tag`, `include_replaced`, `limit` (10 by default, 50 at most); all optional | Best matches first, with `id`, `title`, `snippet`, `tags` and `updated`. Without `query`, the most recent ones |
-| `read` | `id` | The full text, its `author` and dates |
-| `save` | `title`, `content`; optional `tags` and `replaces` | The `id`, and `created: false` if the same memory already existed |
+| `read` | `id` | The full text, its `author`, dates and `related` memories |
+| `save` | `title`, `content`; optional `tags`, `replaces` and `related` | The `id`, and `created: false` if the same memory already existed |
 
 - `replaced_by` in a result means that the memory is outdated: read the one with
   that `id`.
 - To correct a memory, save the new version with `replaces` set to the old `id`.
   A memory can be replaced once, so there is always a single current version.
+- `related` is a list of the `id`s of other memories that help to understand this one.
+- The first tag should be the project: the terminal interface groups by it.
 - The author is the name that the client gives when it connects.
 - There is no tool to delete. People do that in the terminal interface.
 

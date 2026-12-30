@@ -52,18 +52,24 @@ source ~/.zshrc
 ## 🤖 Conectar tus agentes
 
 ```sh
-claude mcp add --scope user cenote -- cenote mcp    # Claude Code
-codex mcp add cenote -- cenote mcp                  # Codex
+cenote setup
 ```
 
-Otros clientes (Cursor, Claude Desktop…) usan esto en su configuración de MCP:
+Encuentra los clientes de IA de tu computadora y te deja elegir cuáles pueden
+usar tus memorias. Ejecútalo otra vez para añadir o quitar cualquiera.
 
-```json
-{ "mcpServers": { "cenote": { "command": "cenote", "args": ["mcp"] } } }
-```
+<p align="center">
+  <img src="docs/setup.png" width="640" alt="El menú de configuración: los clientes encontrados, cada uno con su archivo de configuración y una marca para elegirlo">
+</p>
 
-Si una aplicación no encuentra `cenote`, necesita su ruta completa, que muestra
-`which cenote`. El servidor explica a los agentes cuándo buscar y cuándo guardar.
+Conoce Claude Code, Claude Desktop, Codex, Cursor, VS Code, Gemini CLI,
+Antigravity, Windsurf y OpenCode. Solo cambia su propia entrada en la
+configuración de cada uno, y escribe la ruta completa de `cenote`, para que lo
+encuentren aunque no esté en tu `PATH`. En un script, nómbralos:
+`cenote setup claude-code codex`.
+
+Cualquier otro cliente que ejecute servidores MCP por stdio puede usar el comando
+`cenote mcp`. El servidor explica a los agentes cuándo buscar y cuándo guardar.
 La [guía para agentes](docs/agents.md) (en inglés) describe las herramientas y
 trae un texto para tu `AGENTS.md` o `CLAUDE.md`, por si necesitan un recordatorio.
 
@@ -82,12 +88,37 @@ cenote search <palabras>   # mostrar las memorias que coinciden
 |:---:|---|
 | `↑` `↓` o `j` `k` | Moverse, o desplazar el texto al leer |
 | `enter` / `esc` | Leer / volver |
+| `1` `2` `3` `4` | Memorias, conexiones, panorama, revisar |
+| `c` | Ver con qué se conecta esta memoria |
 | `/` | Buscar mientras escribes |
 | `n` / `e` | Escribir una memoria / editar esta, en tu `$EDITOR` |
 | `d` | Borrar, después de preguntar |
 | `y` | Copiar el texto |
 | `r` | Ver u ocultar las reemplazadas |
 | `q` | Salir |
+
+### Mira cómo se conectan
+
+<p align="center">
+  <img src="docs/map.png" width="840" alt="El mapa de conexiones: cada proyecto tiene su forma y su color, y las líneas unen memorias relacionadas">
+</p>
+
+Cada memoria es un punto, y cada proyecto tiene su forma y su color. Las líneas
+brillantes son enlaces que guardó un agente; las tenues unen memorias que
+comparten etiquetas poco comunes. Muévete con las flechas, y pulsa `space` para
+ver solo lo que rodea a una memoria.
+
+### Conoce lo que tienes, y lo que cuesta
+
+<p align="center">
+  <img src="docs/overview.png" width="840" alt="El panorama: totales, un calendario de memorias guardadas, proyectos, tokens enviados cada día y las memorias que más pesan">
+</p>
+
+- **Panorama:** lo que guardaste cada día, tus proyectos y temas, cuántos tokens
+  reciben los agentes de Cenote, las memorias que más pesan, las más leídas y las
+  búsquedas que no encontraron nada. Los tokens son estimaciones (`≈`).
+- **Revisar:** posibles secretos, duplicados, memorias muy largas
+  y memorias sin etiquetas.
 
 Los colores siguen el fondo de tu terminal, [claro](docs/light.png) u oscuro, y
 el idioma sigue el de tu sistema: español o inglés.
@@ -113,6 +144,10 @@ mientras hay agentes en marcha:
 ```sh
 sqlite3 ~/.cenote/memory.db ".backup memory-backup.db"
 ```
+
+El mismo archivo tiene un registro de lo que los agentes buscaron, leyeron y
+guardaron, para el panorama. Nunca sale de tu computadora, y lo que tiene más de
+un año se borra.
 
 A los agentes se les pide no guardar secretos, pero nada lo impide.
 

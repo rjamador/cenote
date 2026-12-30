@@ -9,6 +9,9 @@ project follows [Semantic Versioning](https://semver.org/).
 
 - `cenote`: terminal interface to browse, search, write, edit and delete
   memories, for light and dark terminals.
+- A map of how memories connect, an overview with tokens and use, and a review of
+  memories that need attention.
+- `cenote setup`: a menu to connect the AI clients found on the computer.
 - `cenote mcp`: MCP server with the tools `search`, `read` and `save`.
 - `cenote search`: search from the command line.
 - Messages in English and Spanish, chosen by the system or with `CENOTE_LANG`.
