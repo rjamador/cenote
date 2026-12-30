@@ -13,6 +13,7 @@ type theme struct {
 	selected                  color.Color // background of the selected row
 	text, dim, code, alert    color.Color
 	projects                  []color.Color // as many as symbols
+	flat                      bool          // the terminal has no colors, so pictures make no sense
 }
 
 func newTheme(dark bool) theme {

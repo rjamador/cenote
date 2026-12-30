@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/images/cenote.png" width="480" alt="Pixel art of a cenote cut in half: jungle above, a beam of light, and offerings that glow under the water">
+
 # cenote
 
 **One local memory for all your AI agents, that you can see and edit.**

@@ -115,25 +115,17 @@ func (m *model) drawRow(r *store.Result, selected bool, depth color.Color, width
 	return lines
 }
 
-// drawEmpty draws a cenote seen from the side.
+// drawEmpty is the list without memories.
 func (m *model) drawEmpty(width, height int) []string {
 	t := m.th
 	if !m.empty() {
 		return center([]string{fg(t.dim).Render(ansi.Truncate(m.msg.NotFound, width, "…"))}, width, height)
 	}
-	var lines []string
-	hint := strings.Split(ansi.Wrap(m.msg.EmptyHint, max(width-4, 1), ""), "\n")
-	if size := 7; height >= len(hint)+size+4 {
-		for i, c := range t.depth(size) {
-			lines = append(lines, fg(c).Render(strings.Repeat("█", max(min(width-4, 28)-i*4, 2))))
-		}
-		lines = append(lines, "")
+	says := []string{fg(t.surface).Bold(true).Render(m.msg.EmptyTitle), ""}
+	for l := range strings.SplitSeq(ansi.Wrap(m.msg.EmptyHint, max(width-4, 1), ""), "\n") {
+		says = append(says, fg(t.dim).Render(l))
 	}
-	lines = append(lines, fg(t.surface).Bold(true).Render(m.msg.EmptyTitle), "")
-	for _, l := range hint {
-		lines = append(lines, fg(t.dim).Render(l))
-	}
-	return center(lines, width, height)
+	return t.calm(says, m.phase, 0, width, height)
 }
 
 // read prepares a memory for the reader.

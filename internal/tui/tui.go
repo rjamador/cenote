@@ -9,6 +9,7 @@ import (
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/colorprofile"
 	"github.com/charmbracelet/x/ansi"
 
 	"github.com/rjamador/cenote/internal/store"
@@ -91,7 +92,9 @@ func newModel(st *store.Store, messages *text.Messages) *model {
 }
 
 func (m *model) setTheme(dark bool) {
+	flat := m.th.flat
 	m.th = newTheme(dark)
+	m.th.flat = flat
 	state := textinput.StyleState{Text: fg(m.th.text), Placeholder: fg(m.th.dim)}
 	styles := textinput.DefaultStyles(dark)
 	styles.Focused, styles.Blurred = state, state
@@ -251,7 +254,13 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.setTheme(msg.IsDark())
 		m.arrange()
 		return m, nil
+	case tea.ColorProfileMsg:
+		m.th.flat = msg.Profile < colorprofile.ANSI
+		return m, nil
 	case tickMsg:
+		if m.empty() || m.view == viewReview && len(m.data.findings) == 0 {
+			m.phase++ // the water of the picture moves
+		}
 		// Agents may save memories while this is open.
 		if n, err := m.st.ChangeCount(); err == nil && n != m.changes {
 			m.phase++

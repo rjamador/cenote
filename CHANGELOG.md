@@ -15,6 +15,8 @@ project follows [Semantic Versioning](https://semver.org/).
 - `cenote mcp`: MCP server with the tools `search`, `read` and `save`.
 - `cenote search` and `cenote read`: find and read memories from the command line.
 - `cenote help`: every command.
+- A pixel art cenote when there is nothing to list, with an offering for each memory
+  (up to nine).
 - Messages in English and Spanish, chosen by the system or with `CENOTE_LANG`.
 
 [Unreleased]: https://github.com/rjamador/cenote/commits/main

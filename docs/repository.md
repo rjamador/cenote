@@ -104,7 +104,10 @@ it uses the token that GitHub gives to each run.
 
 ## Pictures
 
-The ones in `docs/images/` show invented memories. If you replace one, use a
+`cenote.png`, the one that opens both READMEs, is the same drawing that the
+terminal shows (`internal/tui/art.go`), with 16 pixels for each of its own.
+
+The others in `docs/images/` show invented memories. If you replace one, use a
 separate database, never your own:
 
 ```sh

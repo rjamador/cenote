@@ -94,6 +94,7 @@ model and `View` draws it. Each view has its own file.
 | `setup.go` | The menu of `cenote setup` |
 | `print.go` | Output of `search`, `read`, `help` and the other commands |
 | `editor.go` | Writing memories in the editor of the user |
+| `art.go` | The pixel art cenote of the empty screens. Two pixels fit in a cell, and it is not drawn without colors |
 | `render.go`, `theme.go` | Shared pieces: boxes, Markdown, highlights and colors |
 
 The views other than the list share an `analysis` of all memories. It is computed

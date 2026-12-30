@@ -333,9 +333,8 @@ func (m *model) drawReview() string {
 	t, height := m.th, m.pageHeight()
 	found := m.data.findings
 	if len(found) == 0 {
-		lines := center([]string{
-			fg(t.surface).Bold(true).Render(ansi.Truncate(m.msg.AllGood, m.width-2, "…")),
-		}, m.width-2, height-2)
+		says := []string{fg(t.surface).Bold(true).Render(ansi.Truncate(m.msg.AllGood, m.width-2, "…"))}
+		lines := t.calm(says, m.phase, m.current, m.width-2, height-2)
 		return pane(m.msg.TabReview, "", lines, m.width, height, t.mid, t.water)
 	}
 	rows := max((height-2)/3, 1)
