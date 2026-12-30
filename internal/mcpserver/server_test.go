@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
@@ -52,7 +53,7 @@ func TestServer(t *testing.T) {
 	}
 	var first, second saveOutput
 	call("save", map[string]any{"title": "DB", "content": "Use Postgres", "tags": []string{"almena"}}, &first)
-	call("save", map[string]any{"title": "DB", "content": "Use SQLite", "replaces": first.ID}, &second)
+	call("save", map[string]any{"title": "DB", "content": "Use SQLite", "replaces": first.ID, "related": []int64{first.ID}}, &second)
 	if !first.Created || !second.Created {
 		t.Fatalf("saved %+v and %+v", first, second)
 	}
@@ -63,8 +64,15 @@ func TestServer(t *testing.T) {
 	}
 	var old readOutput
 	call("read", map[string]any{"id": first.ID}, &old)
-	if old.Content != "Use Postgres" || old.ReplacedBy != second.ID || old.Author != "some-agent" {
+	if old.Content != "Use Postgres" || old.ReplacedBy != second.ID || old.Author != "some-agent" || len(old.Related) != 1 || old.Related[0] != second.ID {
 		t.Errorf("read = %+v", old)
+	}
+	uses, _ := st.Uses(time.Now().Add(-time.Hour))
+	if len(uses) != 5 || uses[3].Query != "db" || uses[4].Memory != first.ID || uses[4].Tokens == 0 || uses[4].Client != "some-agent" {
+		t.Errorf("uses = %+v", uses)
+	}
+	if n, err := SessionTokens(st); err != nil || n < 300 || n > 2000 {
+		t.Errorf("SessionTokens = %d, %v", n, err)
 	}
 	if msg := call("read", map[string]any{"id": 99}, &old); !strings.Contains(msg, "not found") {
 		t.Errorf("reading a missing memory: %q", msg)
