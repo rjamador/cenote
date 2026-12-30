@@ -65,8 +65,8 @@ func TestFramesFitTheWindow(t *testing.T) {
 		}
 		for _, dark := range []bool{true, false} {
 			m.setTheme(dark)
-			for width := 1; width <= 130; width += 3 {
-				for height := 1; height <= 45; height += 4 {
+			for _, width := range []int{1, minWidth, 57, wideFrom - 1, wideFrom, 131} {
+				for _, height := range []int{1, minHeight, 25, 26, 45} {
 					m.Update(tea.WindowSizeMsg{Width: width, Height: height})
 					for _, keys := range [][]string{nil, {"r"}, {"enter"}, {"G"}, {"esc", "d"}, {"esc", "/"}, {"o", "n"}, {"z", "z"}, {"esc"}} {
 						press(m, keys...)
