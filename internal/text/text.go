@@ -22,7 +22,13 @@ type Messages struct {
 	ReplacedBy, Updated           string // ID, age
 	EmptyTitle, EmptyHint         string
 	NotFound                      string
-	ConfirmDelete                 string // ID
+	ConfirmDelete, ConfirmErase   string // ID
+	Trash, TrashTitle, TrashEmpty string // nothing, days, nothing
+	Restore, Restored, Erased     string // nothing, ID, ID
+	NotInTrash, DaysLeft          string // ID, days
+	EmptyTrash, EmptyTrashAsk     string // nothing, how many
+	EmptyTrashHow, TrashEmptied   string
+	NeedsTrashID                  string
 	Yes, No                       string
 	Saved, Deleted, Copied        string // ID, ID, nothing
 	Unchanged, NoContent          string
@@ -74,6 +80,8 @@ Memories:
   cenote                    browse, search and edit them
   cenote search <words>     find the ones that match; "#tag" filters
   cenote read <id>          read one
+  cenote trash              see the deleted ones; --empty deletes them for good
+  cenote restore <id>       bring one back from the trash
 
 Agents:
   cenote setup              choose which AI clients use your memories
@@ -104,9 +112,15 @@ Environment:
 	EmptyTitle:    "The water is still.",
 	EmptyHint:     "Press n to write your first memory, or connect your agents:\n\ncenote setup",
 	NotFound:      "Nothing down here with those words.",
-	ConfirmDelete: "Delete #%d for good?",
-	Yes:           "delete", No: "keep",
-	Saved: "Saved #%d", Deleted: "Deleted #%d", Copied: "Copied",
+	ConfirmDelete: "Move #%d to the trash?", ConfirmErase: "Delete #%d for good?",
+	Trash: "trash", TrashTitle: "Trash · kept %d days", TrashEmpty: "The trash is empty.",
+	Restore: "restore", Restored: "Restored #%d", Erased: "Deleted #%d for good",
+	NotInTrash: "#%d is not in the trash", DaysLeft: "%d days left",
+	EmptyTrash: "delete all for good", EmptyTrashAsk: "Delete %d memories for good? [y/N]",
+	EmptyTrashHow: "nothing was deleted: this has to be confirmed in a terminal, or with --yes", TrashEmptied: "The trash is empty now",
+	NeedsTrashID: "say which one: cenote restore 12. The deleted ones are in: cenote trash",
+	Yes:          "delete", No: "keep",
+	Saved: "Saved #%d", Deleted: "#%d is in the trash. Press u to undo", Copied: "Copied",
 	Unchanged: "Nothing changed", NoContent: "it needs a title and some content",
 	EditorFailed: "Not saved: %v. Your text is in %s",
 	Template:     "Title\ntags: \n\n",
@@ -130,7 +144,7 @@ Environment:
 	Months:        "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec",
 	ProblemSecret: "Possible secret", ProblemConflict: "Contradiction", ProblemDuplicate: "Almost the same",
 	ProblemHeavy: "Very long", ProblemUntagged: "No tags",
-	AdviceSecret: "It looks like a password or a key. Remove it here and change it where it is used.", AdviceUntagged: "Agents that filter by project will not find it.", AllGood: "Clear water: nothing needs your attention.",
+	AdviceSecret: "It looks like a password or a key. Delete it here, also from the trash, and change it where it is used.", AdviceUntagged: "Agents that filter by project will not find it.", AllGood: "Clear water: nothing needs your attention.",
 
 	SetupTitle: "Connect your agents", SetupIntro: "Choose who can use your memories. Nothing changes until you press enter.",
 	SetupMissing: "Not found here:",
@@ -161,6 +175,8 @@ Memorias:
   cenote                      explorarlas, buscar y editar
   cenote search <palabras>    encontrar las que coinciden; "#etiqueta" filtra
   cenote read <número>        leer una
+  cenote trash                ver las borradas; --empty las borra para siempre
+  cenote restore <número>     recuperar una de la papelera
 
 Agentes:
   cenote setup                elegir qué clientes de IA usan tus memorias
@@ -191,9 +207,15 @@ Entorno:
 	EmptyTitle:    "El agua está en calma.",
 	EmptyHint:     "Pulsa n para escribir tu primera memoria, o conecta tus agentes:\n\ncenote setup",
 	NotFound:      "No hay nada aquí abajo con esas palabras.",
-	ConfirmDelete: "¿Borrar #%d para siempre?",
-	Yes:           "borrar", No: "conservar",
-	Saved: "Guardada #%d", Deleted: "Borrada #%d", Copied: "Copiada",
+	ConfirmDelete: "¿Mover #%d a la papelera?", ConfirmErase: "¿Borrar #%d para siempre?",
+	Trash: "papelera", TrashTitle: "Papelera · se guardan %d días", TrashEmpty: "La papelera está vacía.",
+	Restore: "recuperar", Restored: "Recuperada #%d", Erased: "Borrada #%d para siempre",
+	NotInTrash: "#%d no está en la papelera", DaysLeft: "quedan %d días",
+	EmptyTrash: "borrar todas para siempre", EmptyTrashAsk: "¿Borrar %d memorias para siempre? [s/N]",
+	EmptyTrashHow: "no se borró nada: hay que confirmarlo en una terminal, o con --yes", TrashEmptied: "La papelera quedó vacía",
+	NeedsTrashID: "falta cuál: cenote restore 12. Las borradas están en: cenote trash",
+	Yes:          "borrar", No: "conservar",
+	Saved: "Guardada #%d", Deleted: "#%d está en la papelera. Pulsa u para deshacer", Copied: "Copiada",
 	Unchanged: "Sin cambios", NoContent: "falta el título o el contenido",
 	EditorFailed: "No se guardó: %v. Tu texto está en %s",
 	Template:     "Título\ntags: \n\n",
@@ -217,7 +239,7 @@ Entorno:
 	Months:        "ene feb mar abr may jun jul ago sep oct nov dic",
 	ProblemSecret: "Posible secreto", ProblemConflict: "Contradicción", ProblemDuplicate: "Casi iguales",
 	ProblemHeavy: "Muy larga", ProblemUntagged: "Sin etiquetas",
-	AdviceSecret: "Parece una contraseña o una clave. Quítala de aquí y cámbiala donde se use.", AdviceUntagged: "Los agentes que filtran por proyecto no la encontrarán.", AllGood: "Agua clara: nada necesita tu atención.",
+	AdviceSecret: "Parece una contraseña o una clave. Bórrala, también de la papelera, y cámbiala donde se use.", AdviceUntagged: "Los agentes que filtran por proyecto no la encontrarán.", AllGood: "Agua clara: nada necesita tu atención.",
 
 	SetupTitle: "Conecta tus agentes", SetupIntro: "Elige quién puede usar tus memorias. Nada cambia hasta que pulses enter.",
 	SetupMissing: "No están aquí:",

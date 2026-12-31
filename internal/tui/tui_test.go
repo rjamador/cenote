@@ -69,7 +69,7 @@ func TestFramesFitTheWindow(t *testing.T) {
 			for _, width := range []int{1, minWidth, 57, wideFrom - 1, wideFrom, 131} {
 				for _, height := range []int{1, minHeight, 25, 26, 45} {
 					m.Update(tea.WindowSizeMsg{Width: width, Height: height})
-					for _, keys := range [][]string{nil, {"r"}, {"enter"}, {"G"}, {"esc", "d"}, {"esc", "/"}, {"o", "n"}, {"z", "z"}, {"esc"}, {"2"}, {"right"}, {"space"}, {"r"}, {"esc", "3"}, {"G"}, {"4"}, {"down"}, {"enter"}, {"1", "esc"}} {
+					for _, keys := range [][]string{nil, {"r"}, {"enter"}, {"G"}, {"esc", "d"}, {"esc", "/"}, {"o", "n"}, {"z", "z"}, {"esc"}, {"2"}, {"right"}, {"space"}, {"r"}, {"esc", "3"}, {"G"}, {"4"}, {"down"}, {"enter"}, {"1", "esc"}, {"t"}, {"enter"}, {"d"}, {"esc", "esc"}} {
 						press(m, keys...)
 						if width < minWidth || height < minHeight {
 							continue
@@ -93,6 +93,39 @@ func TestFramesFitTheWindow(t *testing.T) {
 func TestStoredTextCannotControlTheTerminal(t *testing.T) {
 	if got := plain("a\x1b]52;c;aGk=\x07b\x1b[2Jc\rd\u009b2Je\tf\n"); strings.ContainsAny(got, "\x1b\x07\r\u009b") {
 		t.Errorf("plain left control characters: %q", got)
+	}
+}
+
+func TestTrash(t *testing.T) {
+	m := newTest(t, "one", "two")
+	press(m, "d", "y")
+	if m.current != 1 || m.trashed != 1 || !strings.Contains(screen(m), "Press u to undo") {
+		t.Fatalf("after deleting:\n%s", screen(m))
+	}
+	press(m, "u")
+	if m.current != 2 || m.trashed != 0 || m.item().Title != "two" {
+		t.Fatal("u must undo")
+	}
+	press(m, "u")                     // nothing to undo
+	press(m, "d", "y", "d", "y", "z") // another key hides the message
+	if !m.empty() || !strings.Contains(screen(m), "trash (2)") {
+		t.Fatalf("with everything in the trash:\n%s", screen(m))
+	}
+	press(m, "t")
+	if len(m.items) != 2 || !strings.Contains(screen(m), "Trash · kept 30 days") {
+		t.Fatalf("the trash:\n%s", screen(m))
+	}
+	press(m, "e", "u")
+	if m.current != 1 || len(m.items) != 1 || !m.trash {
+		t.Error("u must restore the selected one, and stay")
+	}
+	press(m, "d", "y")
+	if m.trashed != 0 || m.current != 1 || !strings.Contains(screen(m), "The trash is empty.") {
+		t.Errorf("d must delete for good:\n%s", screen(m))
+	}
+	press(m, "u", "2")
+	if m.trash || m.view != viewGraph || len(m.items) != 1 {
+		t.Error("the other views must leave the trash")
 	}
 }
 

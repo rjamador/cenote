@@ -134,6 +134,13 @@ CREATE INDEX uses_memory ON uses(memory);
 `, `
 -- The project of a memory is its first tag: see firstTag.
 CREATE INDEX memories_project ON memories(substr(tags, 1, instr(tags || ',', ',') - 1));
+`, `
+-- Deleted memories, as JSON, until they are too old: see trash.go.
+CREATE TABLE trash (
+	id         INTEGER PRIMARY KEY,
+	deleted_at INTEGER NOT NULL,
+	data       TEXT NOT NULL
+);
 `}
 
 // Open opens the database at path and creates it if it does not exist.
@@ -200,7 +207,7 @@ func (s *Store) migrate() error {
 				return err
 			}
 		}
-		return nil
+		return forgetOldTrash(tx)
 	})
 }
 
@@ -279,11 +286,6 @@ func (s *Store) Update(id int64, d Draft) error {
 	}
 	return affected(s.db.Exec("UPDATE memories SET title = ?, content = ?, tags = ?, updated_at = ? WHERE id = ?",
 		d.Title, d.Content, strings.Join(d.Tags, ","), time.Now().Unix(), id))
-}
-
-// Delete removes a memory for good. A memory that it replaced is current again.
-func (s *Store) Delete(id int64) error {
-	return affected(s.db.Exec("DELETE FROM memories WHERE id = ?", id))
 }
 
 func affected(res sql.Result, err error) error {

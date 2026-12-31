@@ -54,6 +54,7 @@ One SQLite file, `~/.cenote/memory.db`, in WAL mode. The schema is in
 | `memories` | Title, content, tags separated by commas, author, dates (Unix seconds) and `replaced_by` |
 | `memories_fts` | FTS5 index of title, content and tags. It stores no text of its own |
 | `links` | Pairs of memories and their relation. Agents create `relates_to`; the interface also understands `depends_on`, `contradicts` and `supersedes` |
+| `trash` | Deleted memories, as JSON, with their links. They go for good after 30 days, when a program opens the database |
 | `uses` | What agents asked for: when, which client and tool, the search, and the estimated tokens of the answer. Rows last a year |
 
 `user_version` holds how many migrations ran. To change the schema, **add** a

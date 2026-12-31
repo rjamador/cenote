@@ -200,6 +200,25 @@ func (p *Printer) Error(err error) {
 	}
 }
 
+// Trash writes the deleted memories and how long they can be brought back.
+func (p *Printer) Trash(deleted []store.Trashed) {
+	t, s := p.th, p.msg
+	if len(deleted) == 0 {
+		p.Note(s.TrashEmpty)
+		return
+	}
+	p.line("")
+	p.line(" " + t.gradient("◉ "+s.Trash, lipgloss.NewStyle().Bold(true), t.surface, t.mid) + "  " + fg(t.dim).Render(fmt.Sprint(len(deleted))))
+	p.line("")
+	for _, d := range deleted {
+		left := max(int(d.Deleted.AddDate(0, 0, store.TrashDays).Sub(p.now()).Hours()/24), 0)
+		p.line(" " + fg(t.water).Bold(true).Render(fmt.Sprintf("%5s", fmt.Sprintf("#%d", d.ID))) + "  " + fg(t.text).Render(oneLine(d.Title)) + "  " + fg(t.dim).Render(fmt.Sprintf(s.DaysLeft, left)))
+	}
+	p.line("")
+	p.line(" " + fg(t.text).Render(fmt.Sprintf("cenote restore %d", deleted[0].ID)) + "  " + fg(t.dim).Render(s.Restore) + fg(t.deep).Render("  ·  ") + fg(t.text).Render("cenote trash --empty") + "  " + fg(t.dim).Render(s.EmptyTrash))
+	p.line("")
+}
+
 // Uninstall says what is going to be removed, before asking. A count below zero is
 // unknown.
 func (p *Printer) Uninstall(clients []string, program, database string, count int, exists bool) {

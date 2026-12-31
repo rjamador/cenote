@@ -52,11 +52,7 @@ func run(args []string, stdout io.Writer, messages *text.Messages) error {
 	case "setup":
 		return connect(args, stdout, messages)
 	case "uninstall":
-		var answers io.Reader
-		if isTerminal(os.Stdin) && isTerminal(stdout) {
-			answers = os.Stdin
-		}
-		return uninstall(args, answers, stdout, messages)
+		return uninstall(args, person(stdout), stdout, messages)
 	case "", "search":
 	case "mcp":
 		if len(args) > 0 {
@@ -65,6 +61,16 @@ func run(args []string, stdout io.Writer, messages *text.Messages) error {
 	case "read":
 		if len(args) != 1 {
 			return errors.New(messages.NeedsID)
+		}
+	case "restore":
+		if len(args) != 1 {
+			return errors.New(messages.NeedsTrashID)
+		}
+	case "trash":
+		for _, arg := range args {
+			if arg != "--empty" && arg != "--yes" {
+				return fmt.Errorf(messages.BadOption, arg)
+			}
 		}
 	default:
 		return fmt.Errorf(messages.BadCommand, command)
@@ -93,6 +99,10 @@ func run(args []string, stdout io.Writer, messages *text.Messages) error {
 		return search(st, args, stdout, messages)
 	case "read":
 		return read(st, args[0], stdout, messages)
+	case "restore":
+		return restore(st, args[0], stdout, messages)
+	case "trash":
+		return trash(st, args, person(stdout), stdout, messages)
 	}
 	tokens, err := mcpserver.SessionTokens(st)
 	if err != nil {
@@ -140,10 +150,18 @@ func search(st *store.Store, args []string, stdout io.Writer, messages *text.Mes
 	return nil
 }
 
-func read(st *store.Store, arg string, stdout io.Writer, messages *text.Messages) error {
+func parseID(arg string, messages *text.Messages) (int64, error) {
 	id, err := strconv.ParseInt(strings.TrimPrefix(arg, "#"), 10, 64)
 	if err != nil {
-		return fmt.Errorf(messages.BadID, arg)
+		return 0, fmt.Errorf(messages.BadID, arg)
+	}
+	return id, nil
+}
+
+func read(st *store.Store, arg string, stdout io.Writer, messages *text.Messages) error {
+	id, err := parseID(arg, messages)
+	if err != nil {
+		return err
 	}
 	m, err := st.Get(id)
 	if errors.Is(err, store.ErrNotFound) {

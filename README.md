@@ -30,7 +30,8 @@ and the water kept some intact for centuries.
 - **Local.** No account, no network, no telemetry, no models to download.
 - **Verbatim.** Texts are stored as they were written, never summarized.
 - **Nothing lost by accident.** Agents cannot delete or overwrite. An outdated
-  memory is marked as replaced, and only you can delete.
+  memory is marked as replaced, and only you can delete. What you delete stays in
+  the trash for 30 days.
 - **Live.** What an agent saves appears on your screen within a second.
 
 ## 📦 Install
@@ -111,6 +112,7 @@ Any other client that runs MCP servers over stdio can use the command
 cenote                  # browse, search and edit
 cenote search <words>   # find the ones that match (ten; --all for the rest)
 cenote read <id>        # read one
+cenote trash            # see the deleted ones; cenote restore <id> brings one back
 cenote help             # everything else
 ```
 
@@ -130,8 +132,10 @@ cenote help             # everything else
 | `c` | See what this memory connects to |
 | `/` | Search while you type |
 | `n` / `e` | Write a new memory / edit this one, in your `$EDITOR` |
-| `d` | Delete, after asking |
+| `d` | Move to the trash, after asking |
 | `y` | Copy the text |
+| `u` | Undo the last deletion |
+| `t` | See the trash, to restore (`u`) or delete for good (`d`) |
 | `r` | Show or hide replaced memories |
 | `q` | Quit |
 

@@ -9,8 +9,9 @@ import (
 
 // Link is a connection that an agent or a person made between two memories.
 type Link struct {
-	Source, Target int64
-	Relation       string // relates_to, depends_on, contradicts or supersedes
+	Source   int64  `json:"source"`
+	Target   int64  `json:"target"`
+	Relation string `json:"relation"` // relates_to, depends_on, contradicts or supersedes
 }
 
 func relate(tx *sql.Tx, id int64, others []int64) error {
@@ -33,8 +34,20 @@ func relate(tx *sql.Tx, id int64, others []int64) error {
 }
 
 // Links returns every connection.
-func (s *Store) Links() ([]Link, error) {
-	rows, err := s.db.Query("SELECT source, target, relation FROM links ORDER BY source, target, relation")
+func (s *Store) Links() ([]Link, error) { return links(s.db, "") }
+
+// Related returns the IDs of the memories connected with one, in any direction.
+func (s *Store) Related(id int64) ([]int64, error) {
+	return numbers(s.db, "SELECT target FROM links WHERE source = ?1 UNION SELECT source FROM links WHERE target = ?1 ORDER BY 1", id)
+}
+
+// querier is the database or a transaction.
+type querier interface {
+	Query(query string, args ...any) (*sql.Rows, error)
+}
+
+func links(q querier, where string, args ...any) ([]Link, error) {
+	rows, err := q.Query("SELECT source, target, relation FROM links "+where+" ORDER BY source, target, relation", args...)
 	if err != nil {
 		return nil, err
 	}
@@ -50,20 +63,19 @@ func (s *Store) Links() ([]Link, error) {
 	return out, rows.Err()
 }
 
-// Related returns the IDs of the memories connected with one, in any direction.
-func (s *Store) Related(id int64) ([]int64, error) {
-	rows, err := s.db.Query("SELECT target FROM links WHERE source = ? UNION SELECT source FROM links WHERE target = ? ORDER BY 1", id, id)
+func numbers(q querier, query string, args ...any) ([]int64, error) {
+	rows, err := q.Query(query, args...)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
 	var out []int64
 	for rows.Next() {
-		var other int64
-		if err := rows.Scan(&other); err != nil {
+		var n int64
+		if err := rows.Scan(&n); err != nil {
 			return nil, err
 		}
-		out = append(out, other)
+		out = append(out, n)
 	}
 	return out, rows.Err()
 }

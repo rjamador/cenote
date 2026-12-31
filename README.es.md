@@ -31,7 +31,8 @@ en ellos, y el agua conservó algunas intactas durante siglos.
 - **Local.** Sin cuenta, sin red, sin telemetría y sin modelos que descargar.
 - **Literal.** Los textos se guardan como se escribieron, nunca resumidos.
 - **Nada se pierde por accidente.** Los agentes no pueden borrar ni sobrescribir.
-  Una memoria obsoleta se marca como reemplazada, y solo tú puedes borrar.
+  Una memoria obsoleta se marca como reemplazada, y solo tú puedes borrar. Lo que
+  borras queda 30 días en la papelera.
 - **En vivo.** Lo que guarda un agente aparece en tu pantalla en un segundo.
 
 ## 📦 Instalar
@@ -113,6 +114,7 @@ trae un texto para tu `AGENTS.md` o `CLAUDE.md`, por si necesitan un recordatori
 cenote                     # explorar, buscar y editar
 cenote search <palabras>   # encontrar las que coinciden (diez; --all para el resto)
 cenote read <número>       # leer una
+cenote trash             # ver las borradas; cenote restore <número> recupera una
 cenote help                # todo lo demás
 ```
 
@@ -132,8 +134,10 @@ cenote help                # todo lo demás
 | `c` | Ver con qué se conecta esta memoria |
 | `/` | Buscar mientras escribes |
 | `n` / `e` | Escribir una memoria / editar esta, en tu `$EDITOR` |
-| `d` | Borrar, después de preguntar |
+| `d` | Mover a la papelera, después de preguntar |
 | `y` | Copiar el texto |
+| `u` | Deshacer el último borrado |
+| `t` | Ver la papelera, para recuperar (`u`) o borrar para siempre (`d`) |
 | `r` | Ver u ocultar las reemplazadas |
 | `q` | Salir |
 

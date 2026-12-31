@@ -8,6 +8,8 @@ project follows [Semantic Versioning](https://semver.org/).
 ### Added
 
 - Installers for macOS, Linux and Windows: one line, without Go.
+- A trash that keeps deleted memories for 30 days, with undo, `cenote trash` and
+  `cenote restore`.
 - `cenote uninstall`: removes Cenote without a network, and asks before deleting the
   memories.
 - `cenote`: terminal interface to browse, search, write, edit and delete

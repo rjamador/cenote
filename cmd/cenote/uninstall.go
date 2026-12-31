@@ -7,8 +7,6 @@ import (
 	"io"
 	"os"
 	"os/exec"
-	"slices"
-	"strings"
 
 	"github.com/rjamador/cenote/internal/setup"
 	"github.com/rjamador/cenote/internal/store"
@@ -56,18 +54,15 @@ func uninstall(args []string, in io.Reader, stdout io.Writer, messages *text.Mes
 		}
 		out.Uninstall(names, program.Command, db, count, exists)
 		answers := bufio.NewScanner(in)
-		ask := func(question string) string {
-			out.Ask(question)
-			answers.Scan()
-			return strings.ToLower(strings.TrimSpace(answers.Text()))
-		}
-		if !slices.Contains([]string{"y", "yes", "s", "si", "sí"}, ask(messages.UninstallAsk)) {
+		out.Ask(messages.UninstallAsk)
+		if !saysYes(answers) {
 			out.Note(messages.SetupNothing)
 			return nil
 		}
 		// A whole word, because this cannot be undone.
 		if exists && !deleteMemories {
-			deleteMemories = ask(fmt.Sprintf(messages.UninstallAskMemories, messages.UninstallWord)) == messages.UninstallWord
+			out.Ask(fmt.Sprintf(messages.UninstallAskMemories, messages.UninstallWord))
+			deleteMemories = answer(answers) == messages.UninstallWord
 		}
 	}
 

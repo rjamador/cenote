@@ -68,6 +68,10 @@ type model struct {
 	reviewed      int // selected finding
 	sessionTokens int // what Cenote costs an agent in every session
 
+	trash   bool  // the list shows the deleted memories
+	trashed int   // how many there are
+	undo    int64 // the last one that was deleted here
+
 	confirm int64 // memory waiting for a yes before it is deleted
 	status  string
 	failed  bool // status is an error
@@ -128,9 +132,7 @@ func (m *model) reload() {
 	if changes != m.changes {
 		m.changes, m.data = changes, analysis{}
 	}
-	q := store.ParseQuery(m.input.Value())
-	q.Replaced, q.Limit = m.replaced, listLimit
-	items, err := m.st.Search(q)
+	items, err := m.find()
 	if err != nil {
 		m.fail(err)
 		return
@@ -139,8 +141,52 @@ func (m *model) reload() {
 	if m.current, m.outdated, err = m.st.Count(); err != nil {
 		m.fail(err)
 	}
+	if m.trashed, err = m.st.TrashCount(); err != nil {
+		m.fail(err)
+	}
 	m.pick(id)
 	m.refresh()
+}
+
+// find returns what the list has to show.
+func (m *model) find() ([]store.Result, error) {
+	if m.trash {
+		deleted, err := m.st.Trash()
+		items := make([]store.Result, len(deleted))
+		for i, d := range deleted {
+			items[i].Memory = d.Memory
+		}
+		return items, err
+	}
+	q := store.ParseQuery(m.input.Value())
+	q.Replaced, q.Limit = m.replaced, listLimit
+	return m.st.Search(q)
+}
+
+// showTrash changes between the memories and the deleted ones.
+func (m *model) showTrash(on bool) {
+	if m.trash == on {
+		return
+	}
+	m.trash, m.view, m.focus = on, viewList, onList
+	m.items, m.selected, m.scroll = nil, 0, 0
+	m.input.Reset()
+	m.phase++
+	m.reload()
+}
+
+func (m *model) restore(id int64) {
+	if err := m.st.Restore(id); err != nil {
+		m.fail(err)
+		return
+	}
+	m.data, m.undo = analysis{}, 0
+	m.focus = onList
+	m.reload()
+	if !m.trash {
+		m.pick(id)
+	}
+	m.say(m.msg.Restored, id)
 }
 
 // refresh prepares the data of the current view.
@@ -331,7 +377,33 @@ func (m *model) leaveSearch() {
 }
 
 func (m *model) key(key string) tea.Cmd {
+	if m.trash {
+		switch key {
+		case "e", "r":
+			return nil // what is deleted cannot be edited
+		case "u":
+			if r := m.item(); r != nil {
+				m.restore(r.ID)
+			}
+			return nil
+		case "esc":
+			if m.focus == onList {
+				m.showTrash(false)
+				return nil
+			}
+		case "1", "2", "3", "4", "c", "/", "n":
+			m.showTrash(false)
+		}
+	}
 	switch key {
+	case "t":
+		m.showTrash(!m.trash)
+		return nil
+	case "u":
+		if m.undo != 0 {
+			m.restore(m.undo)
+		}
+		return nil
 	case "q":
 		return tea.Quit
 	case "1":
@@ -441,13 +513,21 @@ func (m *model) answer(key string) {
 	if key != "y" && key != "s" { // yes, sí
 		return
 	}
-	if err := m.st.Delete(id); err != nil {
+	remove, done := m.st.Delete, m.msg.Deleted
+	if m.trash {
+		remove, done = m.st.Erase, m.msg.Erased
+	}
+	if err := remove(id); err != nil {
 		m.fail(err)
 		return
 	}
+	m.undo = 0
+	if !m.trash {
+		m.undo = id
+	}
 	m.data = analysis{}
 	m.focus = onList
-	m.say(m.msg.Deleted, id)
+	m.say(done, id)
 	m.reload()
 }
 
@@ -530,11 +610,14 @@ func (m *model) drawHeader() string {
 func (m *model) drawHelp() string {
 	t, s := m.th, m.msg
 	if m.confirm != 0 {
-		yes := "y"
+		yes, question := "y", s.ConfirmDelete
+		if m.trash {
+			question = s.ConfirmErase
+		}
 		if s.Yes == "borrar" {
 			yes = "s"
 		}
-		return fit(" "+fg(t.alert).Bold(true).Render(fmt.Sprintf(s.ConfirmDelete, m.confirm))+"  "+m.keys(yes, s.Yes, "esc", s.No), m.width)
+		return fit(" "+fg(t.alert).Bold(true).Render(fmt.Sprintf(question, m.confirm))+"  "+m.keys(yes, s.Yes, "esc", s.No), m.width)
 	}
 	if m.status != "" {
 		c, icon := t.surface, "● "
@@ -547,8 +630,18 @@ func (m *model) drawHelp() string {
 	if m.replaced {
 		replaced = s.HideReplaced
 	}
+	recent := []string{"r", replaced, "q", s.Quit}
+	if m.trashed > 0 {
+		recent = append([]string{"t", fmt.Sprintf("%s (%d)", s.Trash, m.trashed)}, recent...)
+	}
 	var help string
 	switch {
+	case m.trash && len(m.items) == 0:
+		help = m.keys("esc", s.Back, "q", s.Quit)
+	case m.trash && m.focus == onList:
+		help = m.keys("↑↓", s.Move, "enter", s.Read, "u", s.Restore, "d", s.Delete, "esc", s.Back, "q", s.Quit)
+	case m.trash:
+		help = m.keys("↑↓", s.Scroll, "u", s.Restore, "d", s.Delete, "esc", s.Back, "q", s.Quit)
 	case m.view == viewGraph && m.graph.focus != 0:
 		help = m.keys("↑↓←→", s.Move, "space", s.Center, "enter", s.Read, "esc", s.WholeMap, "q", s.Quit)
 	case m.view == viewGraph:
@@ -562,9 +655,9 @@ func (m *model) drawHelp() string {
 	case m.focus == onReader:
 		help = m.keys("↑↓", s.Scroll, "esc", s.Back, "e", s.Edit, "y", s.Copy, "d", s.Delete, "q", s.Quit)
 	case len(m.items) == 0:
-		help = m.keys("n", s.New, "/", s.Search, "r", replaced, "q", s.Quit)
+		help = m.keys(append([]string{"n", s.New, "/", s.Search}, recent...)...)
 	default:
-		help = m.keys("↑↓", s.Move, "enter", s.Read, "/", s.Search, "c", s.Connect, "n", s.New, "e", s.Edit, "d", s.Delete, "y", s.Copy, "r", replaced, "q", s.Quit)
+		help = m.keys(append([]string{"↑↓", s.Move, "enter", s.Read, "/", s.Search, "c", s.Connect, "n", s.New, "e", s.Edit, "d", s.Delete, "y", s.Copy}, recent...)...)
 	}
 	return fit(" "+help, m.width)
 }

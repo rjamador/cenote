@@ -61,6 +61,9 @@ func (m *model) drawList() string {
 	if m.input.Value() != "" {
 		title = m.msg.Results
 	}
+	if m.trash {
+		title = fmt.Sprintf(m.msg.TrashTitle, store.TrashDays)
+	}
 	border := t.mid
 	if m.focus == onReader {
 		border = t.deep
@@ -118,6 +121,9 @@ func (m *model) drawRow(r *store.Result, selected bool, depth color.Color, width
 // drawEmpty is the list without memories.
 func (m *model) drawEmpty(width, height int) []string {
 	t := m.th
+	if m.trash {
+		return center([]string{fg(t.dim).Render(ansi.Truncate(m.msg.TrashEmpty, width, "…"))}, width, height)
+	}
 	if !m.empty() {
 		return center([]string{fg(t.dim).Render(ansi.Truncate(m.msg.NotFound, width, "…"))}, width, height)
 	}
