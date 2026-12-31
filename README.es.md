@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/images/cenote.png" width="480" alt="Un cenote en pixel art, cortado por la mitad: selva arriba, un rayo de luz y ofrendas que brillan bajo el agua">
+<img src="docs/images/cenote.png" width="352" alt="Un cenote en pixel art, cortado por la mitad: selva arriba, un rayo de luz y ofrendas que brillan bajo el agua">
 
 # cenote
 

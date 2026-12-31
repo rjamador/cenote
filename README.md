@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/images/cenote.png" width="480" alt="Pixel art of a cenote cut in half: jungle above, a beam of light, and offerings that glow under the water">
+<img src="docs/images/cenote.png" width="352" alt="Pixel art of a cenote cut in half: jungle above, a beam of light, and offerings that glow under the water">
 
 # cenote
 

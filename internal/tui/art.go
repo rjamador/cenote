@@ -69,8 +69,8 @@ func (p picture) pair(x, y int) (above, below color.Color) {
 }
 
 const (
-	sceneWidth  = 60
-	sceneHeight = 17 // lines
+	sceneWidth  = 44
+	sceneHeight = 13 // lines
 )
 
 func shades(from, to string, n int) []color.Color {
@@ -102,8 +102,8 @@ func grain(x, y int) float64 {
 func scene(phase, offerings int) picture {
 	const (
 		w, h    = sceneWidth, sceneHeight * 2
-		ground  = 7  // where the rock starts
-		surface = 18 // of the water
+		ground  = 6  // where the rock starts
+		surface = 14 // of the water
 		middle  = w / 2
 	)
 	p := newPicture(w, h)
@@ -116,26 +116,26 @@ func scene(phase, offerings int) picture {
 		}
 		var reach float64
 		switch {
-		case y < ground+4:
-			reach = 9
-		case y < surface+3: // the cave opens below the mouth
-			reach = 9 + 14*math.Sqrt(float64(y-ground-3)/float64(surface-ground))
+		case y < ground+3:
+			reach = 7
+		case y < surface+2: // the cave opens below the mouth
+			reach = 7 + 10*math.Sqrt(float64(y-ground-2)/float64(surface-ground))
 		default: // and closes towards the bottom
-			d := float64(y-surface-3) / float64(h-surface-5)
-			reach = 24.5 * math.Sqrt(max(1-d*d*0.8, 0))
+			d := float64(y-surface-2) / float64(h-surface-4)
+			reach = 18 * math.Sqrt(max(1-d*d*0.8, 0))
 		}
-		reach += math.Round(grain(side, y/2)*3) - 1
+		reach += math.Round(grain(side, y/2)*2) - 1
 		return y >= ground && y < h-2 && math.Abs(float64(x)-middle+0.5) < reach
 	}
 	light := func(x, y int) bool { // the beam widens as it falls, a bit to one side
 		d := float64(y - ground)
-		edge := float64((x+y)%2) * 1.6 // dots along the edge make it soft
-		return math.Abs(float64(x)-middle+0.5-d*0.18) < 4.5+d*0.2+edge
+		edge := float64((x+y)%2) * 1.3 // dots along the edge make it soft
+		return math.Abs(float64(x)-middle+0.5-d*0.18) < 3.5+d*0.2+edge
 	}
 
 	for y := ground; y < h; y++ {
 		// The piece of land has round corners below.
-		cut := max(y-(h-5), 0)
+		cut := max(y-(h-4), 0)
 		for x := cut * cut / 2; x < w-cut*cut/2; x++ {
 			switch {
 			case !hole(x, y):
@@ -161,7 +161,7 @@ func scene(phase, offerings int) picture {
 	}
 
 	// Stalactites, where the roof of the cave is.
-	for _, s := range [][2]int{{11, 3}, {14, 2}, {17, 4}, {43, 3}, {46, 4}, {49, 2}} {
+	for _, s := range [][2]int{{8, 2}, {11, 3}, {32, 3}, {35, 2}} {
 		for y := ground; y < surface; y++ {
 			if !hole(s[0], y) {
 				continue
@@ -184,14 +184,14 @@ func scene(phase, offerings int) picture {
 			if (x+phase)%7 < 4 {
 				p[surface][x] = foam
 			}
-			if (x+phase*2)%11 < 3 && hole(x, surface+3) {
-				p[surface+3][x] = pool[0]
+			if (x+phase*2)%11 < 3 && hole(x, surface+2) {
+				p[surface+2][x] = pool[0]
 			}
 		}
 	}
 
 	// Offerings at the bottom.
-	places := [][2]int{{31, 30}, {23, 29}, {40, 29}, {27, 28}, {36, 28}, {45, 27}, {17, 27}, {32, 27}, {21, 26}}
+	places := [][2]int{{22, 22}, {16, 21}, {28, 21}, {33, 19}, {11, 19}, {24, 19}, {19, 18}}
 	for _, at := range places[:min(offerings, len(places))] {
 		p.set(at[0]-1, at[1], glowDim)
 		p.set(at[0]+1, at[1], glowDim)
@@ -200,7 +200,7 @@ func scene(phase, offerings int) picture {
 	}
 
 	// The jungle: round treetops, grass on the edge, and vines.
-	for _, tree := range [][3]int{{5, 4, 4}, {13, 5, 3}, {47, 4, 4}, {55, 5, 3}, {40, 6, 2}} {
+	for _, tree := range [][3]int{{4, 3, 3}, {10, 4, 2}, {34, 3, 3}, {40, 4, 2}} {
 		for y := tree[1] - tree[2]; y <= ground; y++ {
 			for x := tree[0] - tree[2] - 1; x <= tree[0]+tree[2]+1; x++ {
 				dx, dy := float64(x-tree[0])/1.25, float64(y-tree[1])
@@ -222,7 +222,7 @@ func scene(phase, offerings int) picture {
 			}
 		}
 	}
-	for _, vine := range [][2]int{{21, 8}, {23, 5}, {36, 4}, {38, 9}} {
+	for _, vine := range [][2]int{{15, 6}, {17, 3}, {28, 7}} {
 		for d := range vine[1] {
 			x := vine[0] + int(math.Round(math.Sin(float64(d)*0.9)*0.6))
 			p.set(x, ground+d, leaves[1+(d+vine[0])%3])
