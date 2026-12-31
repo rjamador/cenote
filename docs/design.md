@@ -23,6 +23,9 @@ another one. They share nothing but the file. There is no background service.
   and the statistics, is in the terminal interface and costs agents nothing.
 - **Agents cannot delete or overwrite.** A mistake by an agent can always be
   undone. A memory is replaced at most once, so a chain has a single end.
+- **Copies are JSON, not the database file.** A copy can be read without Cenote and
+  added to memories that already exist. A new database keeps the IDs, because agents
+  write them down.
 - **The trash is another table.** A mark in `memories` would have to be checked in
   every query, and forgetting one would show agents what a person deleted.
 - **IDs are small numbers that are never reused,** because agents and people write

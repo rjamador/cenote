@@ -29,6 +29,9 @@ type Messages struct {
 	EmptyTrash, EmptyTrashAsk     string // nothing, how many
 	EmptyTrashHow, TrashEmptied   string
 	NeedsTrashID                  string
+	NeedsFile, FileExists         string // nothing, path
+	Exported, Imported            string // how many; added, already here
+	ExportedNote                  string
 	Yes, No                       string
 	Saved, Deleted, Copied        string // ID, ID, nothing
 	Unchanged, NoContent          string
@@ -90,6 +93,9 @@ Agents:
   cenote mcp                run the MCP server; clients do this on their own
 
 Other:
+  cenote export [file]      save a copy of your memories, or move them to another
+                            computer; - writes to standard output
+  cenote import <file>      add the memories of a copy; the ones you have stay
   cenote uninstall          remove Cenote; it asks before deleting your memories
   cenote version            show the version
   cenote help               show this help
@@ -119,6 +125,9 @@ Environment:
 	EmptyTrash: "delete all for good", EmptyTrashAsk: "Delete %d memories for good? [y/N]",
 	EmptyTrashHow: "nothing was deleted: this has to be confirmed in a terminal, or with --yes", TrashEmptied: "The trash is empty now",
 	NeedsTrashID: "say which one: cenote restore 12. The deleted ones are in: cenote trash",
+	NeedsFile:    "say which file: cenote import copy.json", FileExists: "%s already exists: choose another name",
+	Exported: "%d memories exported", Imported: "%d added, %d already here",
+	ExportedNote: "The file is not encrypted: anyone who has it can read your memories.",
 	Yes:          "delete", No: "keep",
 	Saved: "Saved #%d", Deleted: "#%d is in the trash. Press u to undo", Copied: "Copied",
 	Unchanged: "Nothing changed", NoContent: "it needs a title and some content",
@@ -185,6 +194,9 @@ Agentes:
   cenote mcp                  iniciar el servidor MCP; los clientes lo hacen solos
 
 Otros:
+  cenote export [archivo]     guardar una copia de tus memorias, o llevarlas a otra
+                              computadora; - escribe en la salida estándar
+  cenote import <archivo>     añadir las memorias de una copia; las tuyas se quedan
   cenote uninstall            quitar cenote; pregunta antes de borrar tus memorias
   cenote version              mostrar la versión
   cenote help                 mostrar esta ayuda
@@ -214,6 +226,9 @@ Entorno:
 	EmptyTrash: "borrar todas para siempre", EmptyTrashAsk: "¿Borrar %d memorias para siempre? [s/N]",
 	EmptyTrashHow: "no se borró nada: hay que confirmarlo en una terminal, o con --yes", TrashEmptied: "La papelera quedó vacía",
 	NeedsTrashID: "falta cuál: cenote restore 12. Las borradas están en: cenote trash",
+	NeedsFile:    "falta el archivo: cenote import copia.json", FileExists: "%s ya existe: elige otro nombre",
+	Exported: "%d memorias exportadas", Imported: "%d añadidas, %d ya estaban",
+	ExportedNote: "El archivo no está cifrado: quien lo tenga puede leer tus memorias.",
 	Yes:          "borrar", No: "conservar",
 	Saved: "Guardada #%d", Deleted: "#%d está en la papelera. Pulsa u para deshacer", Copied: "Copiada",
 	Unchanged: "Sin cambios", NoContent: "falta el título o el contenido",

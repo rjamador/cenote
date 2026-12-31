@@ -19,7 +19,7 @@ go test -race ./...
 | Path | Role |
 |---|---|
 | `cmd/cenote` | Arguments and commands |
-| `internal/store` | SQLite schema, saving and search |
+| `internal/store` | SQLite schema, saving, search, trash and copies |
 | `internal/mcpserver` | The three MCP tools and the instructions for agents |
 | `internal/insight` | What is found out about memories: connections, tokens, problems |
 | `internal/setup` | Connecting AI clients by editing their settings |

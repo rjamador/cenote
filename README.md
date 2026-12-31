@@ -178,12 +178,18 @@ for part of this by trying other words. See the [design notes](docs/design.md).
 ## 🔒 Your data
 
 Everything is in `~/.cenote/memory.db`, readable only by your user and **not
-encrypted**. Set `CENOTE_DB` to use another file. To back it up while agents are
-running:
+encrypted**. Set `CENOTE_DB` to use another file.
+
+To make a copy, or to take your memories to another computer:
 
 ```sh
-sqlite3 ~/.cenote/memory.db ".backup memory-backup.db"
+cenote export            # writes cenote-<date>.json here
+cenote import copy.json  # there
 ```
+
+A copy has the texts, tags, dates, authors and connections, but not the trash.
+Importing never changes the text of a memory that you already have, and doing it
+twice adds nothing.
 
 The same file has a log of what agents searched, read and saved, for the
 overview. It never leaves your computer, and entries older than a year are

@@ -66,6 +66,17 @@ func run(args []string, stdout io.Writer, messages *text.Messages) error {
 		if len(args) != 1 {
 			return errors.New(messages.NeedsTrashID)
 		}
+	case "import":
+		if len(args) != 1 {
+			return errors.New(messages.NeedsFile)
+		}
+	case "export":
+		if len(args) > 1 {
+			return fmt.Errorf(messages.BadOption, args[1])
+		}
+		if len(args) == 1 && strings.HasPrefix(args[0], "--") {
+			return fmt.Errorf(messages.BadOption, args[0])
+		}
 	case "trash":
 		for _, arg := range args {
 			if arg != "--empty" && arg != "--yes" {
@@ -101,6 +112,10 @@ func run(args []string, stdout io.Writer, messages *text.Messages) error {
 		return read(st, args[0], stdout, messages)
 	case "restore":
 		return restore(st, args[0], stdout, messages)
+	case "import":
+		return load(st, args[0], os.Stdin, stdout, messages)
+	case "export":
+		return export(st, args, stdout, messages)
 	case "trash":
 		return trash(st, args, person(stdout), stdout, messages)
 	}

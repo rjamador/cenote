@@ -182,12 +182,18 @@ compensan en parte probando otras palabras. Más en las
 ## 🔒 Tus datos
 
 Todo está en `~/.cenote/memory.db`, que solo tu usuario puede leer y que **no
-está cifrado**. Con `CENOTE_DB` puedes usar otro archivo. Para hacer una copia
-mientras hay agentes en marcha:
+está cifrado**. Con `CENOTE_DB` puedes usar otro archivo.
+
+Para hacer una copia, o llevar tus memorias a otra computadora:
 
 ```sh
-sqlite3 ~/.cenote/memory.db ".backup memory-backup.db"
+cenote export             # escribe cenote-<fecha>.json aquí
+cenote import copia.json  # allí
 ```
+
+Una copia tiene los textos, etiquetas, fechas, autores y conexiones, pero no la
+papelera. Importar nunca cambia el texto de una memoria que ya tienes, y hacerlo
+dos veces no duplica nada.
 
 El mismo archivo tiene un registro de lo que los agentes buscaron, leyeron y
 guardaron, para el panorama. Nunca sale de tu computadora, y lo que tiene más de

@@ -25,7 +25,7 @@ flowchart TD
 | Package | What it does | What it must not do |
 |---|---|---|
 | `cmd/cenote` | Reads the arguments and calls the rest | Hold logic of its own |
-| `internal/store` | The only one that speaks SQL: schema, saving, search, usage log | Know who is asking |
+| `internal/store` | The only one that speaks SQL: schema, saving, search, trash, copies, usage log | Know who is asking |
 | `internal/insight` | Works out connections, token estimates and problems from memories already loaded | Read or write the database |
 | `internal/mcpserver` | The three tools for agents and their instructions | Offer a way to delete or overwrite |
 | `internal/setup` | Edits the settings of each AI client, and undoes the installation | Touch anything that Cenote did not add |
