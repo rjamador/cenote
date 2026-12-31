@@ -5,6 +5,8 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-31
+
 ### Added
 
 - Installers for macOS, Linux and Windows: one line, without Go.
@@ -26,4 +28,5 @@ project follows [Semantic Versioning](https://semver.org/).
   (up to seven).
 - Messages in English and Spanish, chosen by the system or with `CENOTE_LANG`.
 
-[Unreleased]: https://github.com/rjamador/cenote/commits/main
+[Unreleased]: https://github.com/rjamador/cenote/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/rjamador/cenote/releases/tag/v0.1.0
