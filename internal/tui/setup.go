@@ -61,6 +61,13 @@ func (m *chooser) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tickMsg:
 		m.phase++
 		return m, tick()
+	case tea.MouseWheelMsg:
+		switch msg.Button {
+		case tea.MouseWheelUp:
+			m.selected = max(m.selected-1, 0)
+		case tea.MouseWheelDown:
+			m.selected = min(m.selected+1, len(m.choices)-1)
+		}
 	case tea.KeyPressMsg:
 		switch msg.String() {
 		case "up", "k":
@@ -90,10 +97,7 @@ func (m *chooser) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m *chooser) View() tea.View {
-	v := tea.NewView(m.draw())
-	v.AltScreen = true
-	v.WindowTitle = "cenote setup"
-	return v
+	return fullScreen(m.draw(), "cenote setup")
 }
 
 func (m *chooser) draw() string {

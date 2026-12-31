@@ -41,6 +41,8 @@ another one. They share nothing but the file. There is no background service.
 - **`cenote setup` edits, never rewrites.** Settings of other programs keep their
   order, comments and spaces (`hujson`), are replaced in one step, and are left
   alone if they are not valid.
+- **The interface takes the mouse wheel.** It has a screen of its own, but
+  Terminal.app would still scroll up to what was there before.
 - **WAL mode and a wait of five seconds for locks,** so that several agents can
   write at once.
 - **The interface asks SQLite once per second if another process wrote.** It is

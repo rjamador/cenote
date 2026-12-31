@@ -130,6 +130,7 @@ cenote help                # todo lo demás
 |:---:|---|
 | `↑` `↓` o `j` `k` | Moverse, o desplazar el texto al leer |
 | `enter` / `esc` | Leer / volver |
+| Rueda del ratón | Desplazar la lista o el texto que está debajo del cursor |
 | `1` `2` `3` `4` | Memorias, conexiones, panorama, revisar |
 | `c` | Ver con qué se conecta esta memoria |
 | `/` | Buscar mientras escribes |
@@ -140,6 +141,9 @@ cenote help                # todo lo demás
 | `t` | Ver la papelera, para recuperar (`u`) o borrar para siempre (`d`) |
 | `r` | Ver u ocultar las reemplazadas |
 | `q` | Salir |
+
+Para seleccionar texto con el ratón, mantén `Fn` en Terminal.app, `Option` en
+iTerm2 o `Shift` en casi todas las demás.
 
 ### Mira cómo se conectan
 

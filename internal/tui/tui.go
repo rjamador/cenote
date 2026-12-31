@@ -313,6 +313,9 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.reload()
 		}
 		return m, tick()
+	case tea.MouseWheelMsg:
+		m.wheel(msg)
+		return m, nil
 	case editedMsg:
 		m.edited(msg)
 		return m, nil
@@ -331,6 +334,37 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, m.key(msg.String())
 	}
 	return m, m.typing(msg)
+}
+
+// lines that the text moves with each step of the mouse wheel.
+const wheelLines = 3
+
+// wheel scrolls what is below the pointer.
+func (m *model) wheel(msg tea.MouseWheelMsg) {
+	step, key := 1, "down"
+	switch msg.Button {
+	case tea.MouseWheelUp:
+		step, key = -1, "up"
+	case tea.MouseWheelDown:
+	default: // to the sides
+		return
+	}
+	if m.confirm != 0 { // the question is about the selected memory
+		return
+	}
+	switch {
+	case m.view == viewGraph:
+	case m.view == viewStats:
+		for range wheelLines {
+			m.statsKey(key)
+		}
+	case m.view == viewReview:
+		m.reviewKey(key)
+	case m.wide() && msg.X >= m.listWidth(), !m.wide() && m.focus == onReader:
+		m.scrollBy(step * wheelLines)
+	default:
+		m.move(m.selected + step)
+	}
 }
 
 // typing passes a message to the search box and searches again if it changed.
@@ -532,9 +566,16 @@ func (m *model) answer(key string) {
 }
 
 func (m *model) View() tea.View {
-	v := tea.NewView(m.draw())
+	return fullScreen(m.draw(), "cenote")
+}
+
+// fullScreen gives a frame a screen of its own. It also takes the mouse wheel:
+// otherwise Terminal.app scrolls up to what was there before the program.
+func fullScreen(frame, title string) tea.View {
+	v := tea.NewView(frame)
 	v.AltScreen = true
-	v.WindowTitle = "cenote"
+	v.MouseMode = tea.MouseModeCellMotion
+	v.WindowTitle = title
 	return v
 }
 

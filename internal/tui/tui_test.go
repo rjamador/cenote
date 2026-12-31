@@ -129,6 +129,43 @@ func TestTrash(t *testing.T) {
 	}
 }
 
+func TestWheel(t *testing.T) {
+	m := newTest(t, "one", "two", "three")
+	if _, _, err := m.st.Save(store.Draft{Title: "long", Content: strings.Repeat("line\n", 200)}, 0); err != nil {
+		t.Fatal(err)
+	}
+	m.reload()
+	m.move(0)
+	wheel := func(x int, button tea.MouseButton) {
+		m.Update(tea.MouseWheelMsg{X: x, Y: 10, Button: button})
+	}
+	if v := m.View(); !v.AltScreen || v.MouseMode == tea.MouseModeNone {
+		t.Error("the terminal would scroll to what was there before")
+	}
+	wheel(m.width-5, tea.MouseWheelDown)
+	if m.scroll != wheelLines || m.selected != 0 {
+		t.Errorf("over the text: scroll %d, selected %d", m.scroll, m.selected)
+	}
+	wheel(m.width-5, tea.MouseWheelUp)
+	wheel(m.width-5, tea.MouseWheelUp)
+	wheel(5, tea.MouseWheelDown)
+	if m.scroll != 0 || m.selected != 1 {
+		t.Errorf("over the list: scroll %d, selected %d", m.scroll, m.selected)
+	}
+	press(m, "d")
+	wheel(5, tea.MouseWheelDown)
+	if m.confirm != m.item().ID {
+		t.Error("the wheel must not change what is going to be deleted")
+	}
+	press(m, "x")
+	for _, v := range []string{"2", "3", "4"} { // nothing breaks at the ends
+		press(m, v)
+		wheel(5, tea.MouseWheelUp)
+		wheel(5, tea.MouseWheelDown)
+		screen(m)
+	}
+}
+
 func TestSearch(t *testing.T) {
 	m := newTest(t, "alpha", "beta", "gamma")
 	press(m, "/", "b", "e", "t")

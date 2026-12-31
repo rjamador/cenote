@@ -128,6 +128,7 @@ cenote help             # everything else
 |:---:|---|
 | `↑` `↓` or `j` `k` | Move, or scroll while reading |
 | `enter` / `esc` | Read / go back |
+| Mouse wheel | Scroll the list or the text below the pointer |
 | `1` `2` `3` `4` | Memories, connections, overview, review |
 | `c` | See what this memory connects to |
 | `/` | Search while you type |
@@ -138,6 +139,9 @@ cenote help             # everything else
 | `t` | See the trash, to restore (`u`) or delete for good (`d`) |
 | `r` | Show or hide replaced memories |
 | `q` | Quit |
+
+To select text with the mouse, hold `Fn` in Terminal.app, `Option` in iTerm2 or
+`Shift` in most others.
 
 ### See how they connect
 
